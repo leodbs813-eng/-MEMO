@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>플래너</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght=300;400;500;700&display=swap');
+        
+        * {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        input, textarea {
+            -webkit-user-select: text !important;
+            -moz-user-select: text !important;
+            -ms-user-select: text !important;
+            user-select: text !important;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        /* 테마 설정 */
+        body.theme-white {
+            background-color: #ffffff;
+            color: #111111;
+        }
+        body.theme-dark {
+            background-color: #121212;
+            color: #e0e0e0;
+        }
+        body.theme-ivory {
+            background-color: #f7f4eb;
+            color: #2b2927;
+        }
+
+        /* 기본 취소선 + 투명도 조절 완료 스타일 */
+        .done-line {
+            text-decoration: line-through;
+            opacity: 0.4 !important;
+        }
+
+        /* 3D 플립 카드 효과 */
+        .card-perspective {
+            perspective: 1000px;
+            width: 100%;
+            height: 100%;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card-inner.flipped {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            backface-visibility: hidden;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 0.375rem;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        ::-webkit-scrollbar {
+            width: 3px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(150, 150, 150, 0.3);
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="min-h-screen theme-white flex flex-col justify-between" onclick="handleOutsideClick(event)">
+
+    <!-- 상단 헤더: 완료 항목 일괄 삭제(X) 및 테마 전환 버튼 -->
+    <header class="p-4 flex justify-end items-center gap-2 max-w-md mx-auto w-full shrink-0">
+        <button onclick="clearCompletedTodos(); event.stopPropagation();" class="text-[11px] opacity-40 hover:opacity-100 transition-opacity border border-current px-2 py-0.5 rounded" title="완료된 할 일 일괄 삭제">X</button>
+        <button onclick="cycleTheme(); event.stopPropagation();" class="text-[11px] opacity-40 hover:opacity-100 transition-opacity border border-current px-2 py-0.5 rounded">
+            <span id="theme-label">White</span>
+        </button>
+    </header>
+
+    <!-- 메인 컨테이너 -->
+    <main class="flex-grow max-w-md mx-auto w-full px-5 pb-10 flex flex-col">
+
+        <!-- [메인 뷰] 메모장 형태의 할 일 리스트 -->
+        <div id="view-todo-list" class="flex-grow flex flex-col cursor-text">
+            <!-- 할 일 동적 리스트 -->
+            <div id="todo-items-container" class="space-y-1 my-2 flex-grow min-h-[300px]">
+                <!-- Javascript 동적 생성 -->
+            </div>
+        </div>
+
+        <!-- [암기 뷰] 메모RE 플립카드 학습 화면 -->
+        <div id="view-memore" class="hidden flex-grow flex flex-col justify-between space-y-6 py-2" onclick="event.stopPropagation()">
+            
+            <!-- 메모RE 상단 툴바 -->
+            <div class="flex justify-between items-center border-b border-current/20 pb-2">
+                <!-- 좌측: 뒤로가기 + 할 일 제목 -->
+                <div class="flex items-center gap-2 min-w-0 flex-1 mr-2">
+                    <button onclick="closeMemoreView()" class="text-xs opacity-60 hover:opacity-100 shrink-0">&lt;</button>
+                    <span id="memore-todo-title" class="text-xs font-bold truncate"></span>
+                </div>
+                <!-- 우측: 컨트롤 버튼 그룹 (셔플, RE, 편집) -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="memore-shuffle-btn" onclick="shuffleRemainingCards()" class="text-xs opacity-60 hover:opacity-100 px-1 py-0.5 border border-current/20 rounded shrink-0" title="남은 카드 셔플">🔀</button>
+                    <button id="memore-re-btn" onclick="toggleReMode()" class="text-[10px] font-bold opacity-40 hover:opacity-100 px-1.5 py-0.5 border border-current/20 rounded shrink-0 transition-all" title="RE 모드 (앞뒤 반전)">RE</button>
+                    <button onclick="openMemoreEditModal()" class="text-xs border border-current/30 px-2 py-0.5 rounded opacity-60 hover:opacity-100 shrink-0">편집</button>
+                </div>
+            </div>
+
+            <!-- 메모RE 플립 카드 (스와이프 가능 영역) -->
+            <div id="memore-card-area" class="flex-grow flex flex-col justify-center items-center my-auto min-h-[260px] relative">
+                
+                <!-- 카드가 남아있을 때 실행되는 메인 3D 플립 카드 -->
+                <div id="memorize-card-wrapper" class="relative h-60 w-full flex items-center justify-center overflow-visible select-none" style="touch-action: none;">
+                    <div id="memorize-drag-container" class="w-full h-full absolute" style="will-change: transform, opacity; transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;">
+                        <div class="card-perspective">
+                            <div id="memore-flip-inner" class="flip-card-inner border border-current/30 rounded-lg">
+                                <!-- 앞면 -->
+                                <div class="flip-card-front flex flex-col justify-center p-6 bg-inherit items-center pointer-events-none">
+                                    <div id="memore-card-front" class="text-center text-base font-bold px-2"></div>
+                                </div>
+                                <!-- 뒷면 -->
+                                <div class="flip-card-back flex flex-col justify-center p-6 bg-inherit items-center pointer-events-none">
+                                    <div id="memore-card-back" class="text-center text-base font-bold px-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 암기 완주 성공 시 레이아웃 -->
+                <div id="memore-complete-screen" class="hidden flex flex-col items-center justify-center text-center space-y-4 py-8">
+                    <div class="text-sm font-bold">학습 완료</div>
+                    <button onclick="closeMemoreView()" class="text-xs border border-current/40 px-4 py-2 rounded hover:opacity-80">돌아가기</button>
+                </div>
+
+            </div>
+
+            <!-- 하단 암기 정보 진행 상태 (숫자만 미니멀하게 표시) -->
+            <div id="memore-status-bar" class="flex justify-center items-center text-xs opacity-60 border-t border-current/10 pt-2">
+                <span id="memore-left-count" class="font-mono text-xs">0</span>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- [길게 누르기 미니 팝업] -->
+    <div id="popup-menu" class="hidden fixed z-50 bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 text-xs rounded-lg shadow-xl p-1 flex items-center gap-1 -translate-x-1/2 -translate-y-full transition-opacity" onclick="event.stopPropagation()">
+        <button onclick="triggerMemoreFromPopup()" class="px-2 py-1 hover:bg-white/20 dark:hover:bg-black/10 rounded font-bold" title="메모RE">+</button>
+        <span class="opacity-20">|</span>
+        <button onclick="triggerDeleteFromPopup()" class="px-2 py-1 hover:bg-white/20 dark:hover:bg-black/10 rounded text-red-400 dark:text-red-600 text-[11px]">삭제</button>
+    </div>
+
+    <!-- [모달] 메모RE 카드 편집 모달 -->
+    <div id="modal-memore-edit" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onclick="event.stopPropagation()">
+        <div class="bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 border border-current/20 w-full max-w-xs p-4 rounded-lg space-y-3">
+            <div class="flex justify-between items-center border-b border-current/10 pb-2">
+                <span class="text-xs font-bold">카드 관리</span>
+                <button onclick="closeMemoreEditModal()" class="opacity-40 hover:opacity-100">×</button>
+            </div>
+
+            <!-- 새 카드 등록 -->
+            <div class="space-y-2">
+                <input type="text" id="add-card-front" placeholder="앞면" class="w-full border border-current/20 p-1.5 text-xs rounded bg-transparent outline-none">
+                <input type="text" id="add-card-back" placeholder="뒷면" class="w-full border border-current/20 p-1.5 text-xs rounded bg-transparent outline-none">
+                <button onclick="addMemoreCard()" class="w-full bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 py-1.5 text-xs rounded font-bold">+</button>
+            </div>
+
+            <!-- 카드 리스트 -->
+            <div id="memore-card-list" class="space-y-1.5 max-h-48 overflow-y-auto pt-2 border-t border-current/10">
+                <!-- Javascript 로 로드 -->
+            </div>
+
+            <button onclick="closeMemoreEditModal()" class="w-full border border-current/20 py-1.5 text-xs rounded">닫기</button>
+        </div>
+    </div>
+
+    <!-- 스크립트 로직 -->
+    <script>
+        const STORAGE_KEY = 'planner_memore_data_v5';
+        const THEME_KEY = 'planner_theme_v1';
+
+        let appData = {
+            todos: []
+        };
+
+        let currentTheme = 'white';
+        let activeTodoId = null;
+        let pressTimer = null;
+        let selectedTodoForPopup = null;
+
+        // 메모RE 내부 스위프 및 RE모드 상태 변수
+        let currentMemorizeIndex = 0;
+        let memorizeList = [];
+        let unlearnedMemorizeList = [];
+        let isCardFlipped = false;
+        let isInitialTotalZero = false;
+        let isReMode = false;
+
+        let isMoving = false;
+        let startX = 0; let startY = 0;
+        let currentX = 0; let currentY = 0;
+        let dragStartTime = 0;
+        let isDraggedSignificant = false;
+
+        window.onload = function() {
+            loadData();
+            initTheme();
+            
+            if (appData.todos.length === 0) {
+                appData.todos.push({
+                    id: 'todo_' + Date.now(),
+                    text: '',
+                    done: false,
+                    memoreCards: []
+                });
+                saveData();
+            }
+
+            sortTodos();
+            renderTodoList();
+        };
+
+        function loadData() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                try {
+                    appData = JSON.parse(raw);
+                } catch(e) {
+                    appData = { todos: [] };
+                }
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        }
+
+        // ==================== 테마 기능 ====================
+        function initTheme() {
+            const saved = localStorage.getItem(THEME_KEY);
+            if (saved) currentTheme = saved;
+            applyTheme(currentTheme);
+        }
+
+        function cycleTheme() {
+            if (currentTheme === 'white') currentTheme = 'dark';
+            else if (currentTheme === 'dark') currentTheme = 'ivory';
+            else currentTheme = 'white';
+
+            localStorage.setItem(THEME_KEY, currentTheme);
+            applyTheme(currentTheme);
+        }
+
+        function applyTheme(theme) {
+            document.body.classList.remove('theme-white', 'theme-dark', 'theme-ivory');
+            document.body.classList.add(`theme-${theme}`);
+            
+            const label = document.getElementById('theme-label');
+            if (label) {
+                label.innerText = theme.charAt(0).toUpperCase() + theme.slice(1);
+            }
+        }
+
+        // ==================== 날짜 파싱 및 정렬 로직 ====================
+        function parseTodoDate(text) {
+            const regex = /^(\d{2}\.\d{2})\s+(.+)/;
+            const match = text.match(regex);
+            if (match) {
+                return {
+                    dateStr: match[1],
+                    content: match[2]
+                };
+            }
+            return {
+                dateStr: null,
+                content: text
+            };
+        }
+
+        function sortTodos() {
+            appData.todos.sort((a, b) => {
+                const parsedA = parseTodoDate(a.text);
+                const parsedB = parseTodoDate(b.text);
+
+                if (!parsedA.dateStr && !parsedB.dateStr) return 0;
+                if (!parsedA.dateStr) return -1;
+                if (!parsedB.dateStr) return 1;
+
+                return parsedA.dateStr.localeCompare(parsedB.dateStr);
+            });
+        }
+
+        // 완료된 할 일 항목 일괄 삭제 (X 버튼 기능)
+        function clearCompletedTodos() {
+            appData.todos = appData.todos.filter(todo => !todo.done);
+            if (appData.todos.length === 0) {
+                appData.todos.push({
+                    id: 'todo_' + Date.now(),
+                    text: '',
+                    done: false,
+                    memoreCards: []
+                });
+            }
+            saveData();
+            sortTodos();
+            renderTodoList();
+        }
+
+        // 완주 횟수 카운트 증가 및 텍스트 갱신 ([1], [2] 형식)
+        function incrementTodoCount(todoId) {
+            const todo = appData.todos.find(t => t.id === todoId);
+            if (!todo) return;
+
+            let text = todo.text;
+            const regex = /\s+\[(\d+)\]$/;
+            const match = text.match(regex);
+
+            if (match) {
+                const currentCount = parseInt(match[1], 10);
+                const newCount = currentCount + 1;
+                todo.text = text.replace(regex, ` [${newCount}]`);
+            } else {
+                todo.text = text + ' [1]';
+            }
+
+            saveData();
+            document.getElementById('memore-todo-title').innerText = todo.text;
+        }
+
+        // 배열 셔플 함수
+        function shuffle(arr) {
+            if (!Array.isArray(arr)) return [];
+            const result = [...arr];
+            for (let i = result.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const temp = result[i];
+                result[i] = result[j];
+                result[j] = temp;
+            }
+            return result;
+        }
+
+        // 입력창 이외의 여백 클릭 시 포커스 해제
+        function handleOutsideClick(e) {
+            hidePopupMenu();
+            
+            if (!e.target.closest('input') && !e.target.closest('button')) {
+                const activeEl = document.activeElement;
+                if (activeEl && activeEl.tagName === 'INPUT') {
+                    activeEl.blur();
+                }
+                sortTodos();
+                renderTodoList();
+            }
+        }
+
+        // 단일 할 일 DOM 생성 함수
+        function createTodoRowDOM(todo) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'todo-row group relative py-1 border-b border-current/10 flex items-center justify-between text-sm transition-all';
+            wrapper.dataset.id = todo.id;
+            
+            let startX = 0;
+            let startY = 0;
+            let isSwiping = false;
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = todo.text;
+            input.className = `w-full bg-transparent outline-none text-sm ${todo.done ? 'done-line' : ''}`;
+            
+            // 실시간 상태 반영
+            input.oninput = () => {
+                todo.text = input.value;
+                saveData();
+            };
+
+            // 편집 완료 시 정렬
+            input.onblur = () => {
+                saveData();
+            };
+
+            // 엔터 및 백스페이스 처리
+            input.onkeydown = (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    
+                    const newTodo = {
+                        id: 'todo_' + Date.now(),
+                        text: '',
+                        done: false,
+                        memoreCards: []
+                    };
+
+                    const currentIndex = appData.todos.findIndex(t => t.id === todo.id);
+                    appData.todos.splice(currentIndex + 1, 0, newTodo);
+                    saveData();
+
+                    const newRow = createTodoRowDOM(newTodo);
+                    wrapper.insertAdjacentElement('afterend', newRow);
+                    
+                    const newInput = newRow.querySelector('input');
+                    if (newInput) {
+                        newInput.focus();
+                    }
+                } 
+                else if (e.key === 'Backspace' && input.value === '') {
+                    const prevRow = wrapper.previousElementSibling;
+                    if (prevRow && appData.todos.length > 1) {
+                        e.preventDefault();
+                        
+                        appData.todos = appData.todos.filter(t => t.id !== todo.id);
+                        saveData();
+
+                        const prevInput = prevRow.querySelector('input');
+                        wrapper.remove();
+                        
+                        if (prevInput) {
+                            prevInput.focus();
+                            const len = prevInput.value.length;
+                            prevInput.setSelectionRange(len, len);
+                        }
+                    }
+                }
+            };
+
+            // 메모RE 배지
+            const memoreBadge = document.createElement('button');
+            memoreBadge.className = `memore-badge text-[10px] px-1.5 py-0.5 border border-current/20 rounded opacity-40 hover:opacity-100 shrink-0 ml-2 ${todo.memoreCards && todo.memoreCards.length > 0 ? '' : 'hidden'}`;
+            memoreBadge.innerText = `+${todo.memoreCards ? todo.memoreCards.length : 0}`;
+            memoreBadge.onclick = (e) => {
+                e.stopPropagation();
+                openMemoreView(todo.id);
+            };
+
+            wrapper.appendChild(input);
+            wrapper.appendChild(memoreBadge);
+
+            // 터치 및 스와이프 제스처
+            const handleStart = (e) => {
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                startX = clientX;
+                startY = clientY;
+                isSwiping = false;
+
+                pressTimer = setTimeout(() => {
+                    showPopupMenu(todo.id, clientX, clientY);
+                }, 500);
+            };
+
+            const handleMove = (e) => {
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const diffX = clientX - startX;
+                const diffY = clientY - startY;
+
+                if (Math.abs(diffX) > 10 || Math.abs(diffY) > 10) {
+                    clearTimeout(pressTimer);
+                    isSwiping = true;
+                }
+            };
+
+            const handleEnd = (e) => {
+                clearTimeout(pressTimer);
+                if (isSwiping) {
+                    const touchObj = e.changedTouches ? e.changedTouches[0] : e;
+                    const diffX = touchObj.clientX - startX;
+
+                    // 오른쪽 스와이프: 완료 (기본 취소선 + 투명도 조절)
+                    if (diffX > 60 && !todo.done) {
+                        todo.done = true;
+                        input.classList.add('done-line');
+                        saveData();
+                    }
+                    // 왼쪽 스와이프: 완료 해제
+                    else if (diffX < -60 && todo.done) {
+                        todo.done = false;
+                        input.classList.remove('done-line');
+                        saveData();
+                    }
+                }
+            };
+
+            wrapper.addEventListener('touchstart', handleStart, { passive: true });
+            wrapper.addEventListener('touchmove', handleMove, { passive: true });
+            wrapper.addEventListener('touchend', handleEnd);
+
+            wrapper.addEventListener('mousedown', handleStart);
+            wrapper.addEventListener('mousemove', handleMove);
+            wrapper.addEventListener('mouseup', handleEnd);
+
+            return wrapper;
+        }
+
+        // 리스트 전체 정렬 및 렌더링
+        function renderTodoList() {
+            const container = document.getElementById('todo-items-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            appData.todos.forEach(todo => {
+                const row = createTodoRowDOM(todo);
+                container.appendChild(row);
+            });
+        }
+
+        function deleteTodo(id) {
+            if (appData.todos.length <= 1) {
+                const todo = appData.todos[0];
+                todo.text = '';
+                todo.done = false;
+                todo.memoreCards = [];
+                const row = document.querySelector(`.todo-row[data-id="${id}"]`);
+                if (row) {
+                    const input = row.querySelector('input');
+                    if (input) {
+                        input.value = '';
+                        input.classList.remove('done-line');
+                    }
+                }
+            } else {
+                appData.todos = appData.todos.filter(t => t.id !== id);
+                const row = document.querySelector(`.todo-row[data-id="${id}"]`);
+                if (row) row.remove();
+            }
+            saveData();
+            hidePopupMenu();
+        }
+
+        // ==================== 팝업 메뉴 관리 ====================
+        function showPopupMenu(todoId, x, y) {
+            selectedTodoForPopup = todoId;
+            const popup = document.getElementById('popup-menu');
+            if (popup) {
+                popup.style.left = `${x}px`;
+                popup.style.top = `${y - 10}px`;
+                popup.classList.remove('hidden');
+            }
+        }
+
+        function hidePopupMenu() {
+            const popup = document.getElementById('popup-menu');
+            if (popup) {
+                popup.classList.add('hidden');
+            }
+            selectedTodoForPopup = null;
+        }
+
+        function triggerMemoreFromPopup() {
+            if (selectedTodoForPopup) {
+                const todoId = selectedTodoForPopup;
+                hidePopupMenu();
+                openMemoreView(todoId);
+            }
+        }
+
+        function triggerDeleteFromPopup() {
+            if (selectedTodoForPopup) {
+                deleteTodo(selectedTodoForPopup);
+            }
+        }
+
+        // ==================== 메모RE 암기 모드 기능 ====================
+        function openMemoreView(todoId) {
+            activeTodoId = todoId;
+            const todo = appData.todos.find(t => t.id === todoId);
+            if (!todo) return;
+
+            document.getElementById('memore-todo-title').innerText = todo.text;
+            document.getElementById('view-todo-list').classList.add('hidden');
+            document.getElementById('view-memore').classList.remove('hidden');
+
+            isReMode = false;
+            updateReBtnStyle();
+
+            const initialCards = todo.memoreCards || [];
+            if (initialCards.length === 0) {
+                isInitialTotalZero = true;
+                openMemoreEditModal();
+            } else {
+                isInitialTotalZero = false;
+            }
+
+            memorizeList = shuffle([...initialCards]);
+            unlearnedMemorizeList = [];
+            currentMemorizeIndex = 0;
+
+            renderMemoreCard();
+            setTimeout(initSwipeEvents, 100);
+        }
+
+        function closeMemoreView() {
+            document.getElementById('view-memore').classList.add('hidden');
+            document.getElementById('view-todo-list').classList.remove('hidden');
+            activeTodoId = null;
+            isReMode = false;
+            sortTodos();
+            renderTodoList();
+        }
+
+        function toggleReMode() {
+            isReMode = !isReMode;
+            updateReBtnStyle();
+            renderMemoreCard();
+        }
+
+        function updateReBtnStyle() {
+            const reBtn = document.getElementById('memore-re-btn');
+            if (!reBtn) return;
+            if (isReMode) {
+                reBtn.classList.remove('opacity-40');
+                reBtn.classList.add('opacity-100', 'bg-neutral-900', 'text-white', 'dark:bg-neutral-100', 'dark:text-neutral-900');
+            } else {
+                reBtn.classList.remove('opacity-100', 'bg-neutral-900', 'text-white', 'dark:bg-neutral-100', 'dark:text-neutral-900');
+                reBtn.classList.add('opacity-40');
+            }
+        }
+
+        function shuffleRemainingCards() {
+            if (memorizeList.length === 0) return;
+            const currentSlice = memorizeList.slice(currentMemorizeIndex);
+            const shuffledSlice = shuffle(currentSlice);
+            memorizeList = [...memorizeList.slice(0, currentMemorizeIndex), ...shuffledSlice];
+            renderMemoreCard();
+        }
+
+        function renderMemoreCard() {
+            const cardWrapper = document.getElementById('memorize-card-wrapper');
+            const completeScreen = document.getElementById('memore-complete-screen');
+            const statusBar = document.getElementById('memore-status-bar');
+            const shuffleBtn = document.getElementById('memore-shuffle-btn');
+            const reBtn = document.getElementById('memore-re-btn');
+
+            if (memorizeList.length === 0) {
+                cardWrapper.classList.add('hidden');
+                completeScreen.classList.add('hidden');
+                statusBar.classList.add('hidden');
+                if (shuffleBtn) shuffleBtn.classList.add('hidden');
+                if (reBtn) reBtn.classList.add('hidden');
+                return;
+            }
+
+            if (shuffleBtn) shuffleBtn.classList.remove('hidden');
+            if (reBtn) reBtn.classList.remove('hidden');
+
+            if (currentMemorizeIndex >= memorizeList.length) {
+                if (unlearnedMemorizeList.length > 0) {
+                    memorizeList = shuffle([...unlearnedMemorizeList]);
+                    unlearnedMemorizeList = [];
+                    currentMemorizeIndex = 0;
+                    renderMemoreCard();
+                } else {
+                    incrementTodoCount(activeTodoId);
+                    cardWrapper.classList.add('hidden');
+                    completeScreen.classList.remove('hidden');
+                    statusBar.classList.add('hidden');
+                }
+                return;
+            }
+
+            cardWrapper.classList.remove('hidden');
+            completeScreen.classList.add('hidden');
+            statusBar.classList.remove('hidden');
+
+            const card = memorizeList[currentMemorizeIndex];
+            const frontEl = document.getElementById('memore-card-front');
+            const backEl = document.getElementById('memore-card-back');
+            const leftCountEl = document.getElementById('memore-left-count');
+
+            if (isReMode) {
+                frontEl.innerText = card.back;
+                backEl.innerText = card.front;
+            } else {
+                frontEl.innerText = card.front;
+                backEl.innerText = card.back;
+            }
+
+            leftCountEl.innerText = memorizeList.length - currentMemorizeIndex;
+
+            const dragContainer = document.getElementById('memorize-drag-container');
+            if (dragContainer) {
+                dragContainer.style.transition = 'none';
+                dragContainer.style.transform = 'none';
+                dragContainer.style.opacity = '1';
+            }
+
+            isCardFlipped = false;
+            const inner = document.getElementById('memore-flip-inner');
+            if (inner) inner.classList.remove('flipped');
+        }
+
+        function flipCurrentCard() {
+            isCardFlipped = !isCardFlipped;
+            const inner = document.getElementById('memore-flip-inner');
+            if (inner) inner.classList.toggle('flipped', isCardFlipped);
+        }
+
+        function handleMemorizeDecisionWithAnim(didMemorize) {
+            const dragContainer = document.getElementById('memorize-drag-container');
+            if (!dragContainer) return;
+
+            dragContainer.style.transition = 'transform 0.4s ease, opacity 0.4s ease';
+            dragContainer.style.transform = `translate3d(${didMemorize ? window.innerWidth : -window.innerWidth}px, 0, 0) rotate(${didMemorize ? 10 : -10}deg)`;
+            dragContainer.style.opacity = '0';
+
+            setTimeout(() => {
+                if (!didMemorize) {
+                    unlearnedMemorizeList.push(memorizeList[currentMemorizeIndex]);
+                }
+                currentMemorizeIndex++;
+                renderMemoreCard();
+            }, 350);
+        }
+
+        function initSwipeEvents() {
+            const wrapper = document.getElementById('memorize-card-wrapper');
+            const dragContainer = document.getElementById('memorize-drag-container');
+            if (!dragContainer || !wrapper) return;
+
+            const onStart = (e) => {
+                if (e.type.startsWith('touch') && e.cancelable) {
+                    e.preventDefault();
+                }
+
+                isMoving = true;
+                isDraggedSignificant = false;
+                dragStartTime = Date.now();
+                dragContainer.style.transition = 'none';
+
+                const p = e.touches ? e.touches[0] : e;
+                startX = p.clientX; startY = p.clientY; currentX = p.clientX; currentY = p.clientY;
+            };
+
+            const onMove = (e) => {
+                if (!isMoving) return;
+                const p = e.touches ? e.touches[0] : e;
+                currentX = p.clientX; currentY = p.clientY;
+                const dx = currentX - startX; const dy = currentY - startY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist > 6) { 
+                    isDraggedSignificant = true; 
+                    if (e.cancelable) e.preventDefault(); 
+                }
+                if (isDraggedSignificant) {
+                    const rotate = dx * 0.03;
+                    dragContainer.style.transform = `translate3d(${dx}px, ${dy * 0.3}px, 0) rotate(${rotate}deg)`;
+                }
+            };
+
+            const onEnd = () => {
+                if (!isMoving) return; 
+                isMoving = false;
+
+                const dx = currentX - startX;
+                const dist = Math.sqrt(dx * dx + (currentY - startY) * (currentY - startY));
+                const duration = Date.now() - dragStartTime;
+
+                if (!isDraggedSignificant || dist < 6 || duration < 80) {
+                    flipCurrentCard();
+                    return;
+                }
+
+                const swipeThreshold = 80;
+                if (dx > swipeThreshold) {
+                    handleMemorizeDecisionWithAnim(true);
+                } else if (dx < -swipeThreshold) {
+                    handleMemorizeDecisionWithAnim(false);
+                } else {
+                    dragContainer.style.transition = 'transform 0.3s ease'; 
+                    dragContainer.style.transform = 'none';
+                }
+            };
+
+            wrapper.removeEventListener('mousedown', onStart);
+            wrapper.addEventListener('mousedown', onStart);
+
+            window.removeEventListener('mousemove', onMove);
+            window.addEventListener('mousemove', onMove);
+
+            window.removeEventListener('mouseup', onEnd);
+            window.addEventListener('mouseup', onEnd);
+
+            wrapper.removeEventListener('touchstart', onStart);
+            wrapper.addEventListener('touchstart', onStart, { passive: false });
+
+            window.removeEventListener('touchmove', onMove);
+            window.addEventListener('touchmove', onMove, { passive: false });
+
+            window.removeEventListener('touchend', onEnd);
+            wrapper.addEventListener('touchend', onEnd, { passive: false });
+        }
+
+        // ==================== 메모RE 카드 편집 모달 ====================
+        function openMemoreEditModal() {
+            document.getElementById('modal-memore-edit').classList.remove('hidden');
+            renderMemoreEditList();
+        }
+
+        function closeMemoreEditModal() {
+            document.getElementById('modal-memore-edit').classList.add('hidden');
+            
+            const todo = appData.todos.find(t => t.id === activeTodoId);
+            if (todo) {
+                memorizeList = shuffle([...(todo.memoreCards || [])]);
+                unlearnedMemorizeList = [];
+                currentMemorizeIndex = 0;
+            }
+            renderMemoreCard();
+        }
+
+        function addMemoreCard() {
+            const frontInput = document.getElementById('add-card-front');
+            const backInput = document.getElementById('add-card-back');
+
+            const frontVal = frontInput.value.trim();
+            const backVal = backInput.value.trim();
+
+            if (!frontVal || !backVal) return;
+
+            const todo = appData.todos.find(t => t.id === activeTodoId);
+            if (todo) {
+                if (!todo.memoreCards) todo.memoreCards = [];
+                todo.memoreCards.push({ front: frontVal, back: backVal });
+                saveData();
+
+                frontInput.value = '';
+                backInput.value = '';
+                renderMemoreEditList();
+            }
+        }
+
+        function deleteMemoreCard(idx) {
+            const todo = appData.todos.find(t => t.id === activeTodoId);
+            if (todo && todo.memoreCards) {
+                todo.memoreCards.splice(idx, 1);
+                saveData();
+                renderMemoreEditList();
+            }
+        }
+
+        function renderMemoreEditList() {
+            const container = document.getElementById('memore-card-list');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const todo = appData.todos.find(t => t.id === activeTodoId);
+            if (!todo || !todo.memoreCards || todo.memoreCards.length === 0) {
+                return;
+            }
+
+            todo.memoreCards.forEach((c, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex justify-between items-center text-xs p-1.5 border border-current/10 rounded';
+                row.innerHTML = `
+                    <div class="truncate mr-2 flex-grow">
+                        <span class="font-bold">${escapeHtml(c.front)}</span>
+                        <span class="opacity-40 ml-1">/ ${escapeHtml(c.back)}</span>
+                    </div>
+                    <button onclick="deleteMemoreCard(${idx})" class="text-red-500 text-[10px] shrink-0">삭제</button>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function escapeHtml(s) {
+            if (!s) return "";
+            return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+    </script>
+</body>
+</html>
+
