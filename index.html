@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <link rel="icon" type="image/png" href="/IMG_6508.png">
-<link rel="apple-touch-icon" href="/IMG_6508.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>플래너</title>
@@ -107,8 +105,8 @@
 
         <!-- [메인 뷰] 메모장 형태의 할 일 리스트 -->
         <div id="view-todo-list" class="flex-grow flex flex-col cursor-text">
-            <!-- 할 일 동적 리스트 -->
-            <div id="todo-items-container" class="space-y-1 my-2 flex-grow min-h-[300px]">
+            <!-- 할 일 동적 리스트 (아이폰 메모장 글씨 크기 반영) -->
+            <div id="todo-items-container" class="space-y-1.5 my-2 flex-grow min-h-[300px]">
                 <!-- Javascript 동적 생성 -->
             </div>
         </div>
@@ -121,7 +119,7 @@
                 <!-- 좌측: 뒤로가기 + 할 일 제목 -->
                 <div class="flex items-center gap-2 min-w-0 flex-1 mr-2">
                     <button onclick="closeMemoreView()" class="text-xs opacity-60 hover:opacity-100 shrink-0">&lt;</button>
-                    <span id="memore-todo-title" class="text-xs font-bold truncate"></span>
+                    <span id="memore-todo-title" class="text-sm font-bold truncate"></span>
                 </div>
                 <!-- 우측: 컨트롤 버튼 그룹 (셔플, RE, 편집) -->
                 <div class="flex items-center gap-1.5 shrink-0">
@@ -141,11 +139,11 @@
                             <div id="memore-flip-inner" class="flip-card-inner border border-current/30 rounded-lg">
                                 <!-- 앞면 -->
                                 <div class="flip-card-front flex flex-col justify-center p-6 bg-inherit items-center pointer-events-none">
-                                    <div id="memore-card-front" class="text-center text-base font-bold px-2"></div>
+                                    <div id="memore-card-front" class="text-center text-lg font-bold px-2"></div>
                                 </div>
                                 <!-- 뒷면 -->
                                 <div class="flip-card-back flex flex-col justify-center p-6 bg-inherit items-center pointer-events-none">
-                                    <div id="memore-card-back" class="text-center text-base font-bold px-2"></div>
+                                    <div id="memore-card-back" class="text-center text-lg font-bold px-2"></div>
                                 </div>
                             </div>
                         </div>
@@ -379,10 +377,10 @@
             }
         }
 
-        // 단일 할 일 DOM 생성 함수
+        // 단일 할 일 DOM 생성 함수 (아이폰 메모장 수준 글자 크기: text-base 적용)
         function createTodoRowDOM(todo) {
             const wrapper = document.createElement('div');
-            wrapper.className = 'todo-row group relative py-1 border-b border-current/10 flex items-center justify-between text-sm transition-all';
+            wrapper.className = 'todo-row group relative py-1.5 border-b border-current/10 flex items-center justify-between text-base transition-all';
             wrapper.dataset.id = todo.id;
             
             let startX = 0;
@@ -392,7 +390,7 @@
             const input = document.createElement('input');
             input.type = 'text';
             input.value = todo.text;
-            input.className = `w-full bg-transparent outline-none text-sm ${todo.done ? 'done-line' : ''}`;
+            input.className = `w-full bg-transparent outline-none text-base font-normal tracking-tight ${todo.done ? 'done-line' : ''}`;
             
             // 실시간 상태 반영
             input.oninput = () => {
@@ -451,7 +449,7 @@
 
             // 메모RE 배지
             const memoreBadge = document.createElement('button');
-            memoreBadge.className = `memore-badge text-[10px] px-1.5 py-0.5 border border-current/20 rounded opacity-40 hover:opacity-100 shrink-0 ml-2 ${todo.memoreCards && todo.memoreCards.length > 0 ? '' : 'hidden'}`;
+            memoreBadge.className = `memore-badge text-xs px-1.5 py-0.5 border border-current/20 rounded opacity-40 hover:opacity-100 shrink-0 ml-2 ${todo.memoreCards && todo.memoreCards.length > 0 ? '' : 'hidden'}`;
             memoreBadge.innerText = `+${todo.memoreCards ? todo.memoreCards.length : 0}`;
             memoreBadge.onclick = (e) => {
                 e.stopPropagation();
