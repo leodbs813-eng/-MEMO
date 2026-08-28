@@ -43,7 +43,7 @@
             color: #2b2927;
         }
 
-        /* 기본 취소선 + 투명도 조절 완료 스타일 */
+        /* 취소선 + 투명도 조절 완료 스타일 */
         .done-line {
             text-decoration: line-through;
             opacity: 0.4 !important;
@@ -94,7 +94,7 @@
 
     <!-- 상단 헤더: 완료 항목 일괄 삭제(X) 및 테마 전환 버튼 -->
     <header class="p-4 flex justify-end items-center gap-2 max-w-md mx-auto w-full shrink-0">
-        <button onclick="clearCompletedTodos(); event.stopPropagation();" class="text-[11px] opacity-40 hover:opacity-100 transition-opacity border border-current px-2 py-0.5 rounded" title="완료된 할 일 일괄 삭제">X</button>
+        <button onclick="clearCompletedTodos(); event.stopPropagation();" class="text-[11px] opacity-40 hover:opacity-100 transition-opacity border border-current px-2 py-0.5 rounded" title="완료된 항목 일괄 삭제">X</button>
         <button onclick="cycleTheme(); event.stopPropagation();" class="text-[11px] opacity-40 hover:opacity-100 transition-opacity border border-current px-2 py-0.5 rounded">
             <span id="theme-label">White</span>
         </button>
@@ -103,10 +103,23 @@
     <!-- 메인 컨테이너 -->
     <main class="flex-grow max-w-md mx-auto w-full px-5 pb-10 flex flex-col">
 
-        <!-- [메인 뷰] 메모장 형태의 할 일 리스트 -->
+        <!-- [메인 뷰] 메모장 형태의 할 일/책 리스트 -->
         <div id="view-todo-list" class="flex-grow flex flex-col cursor-text">
-            <!-- 할 일 동적 리스트 (아이폰 메모장 글씨 크기 반영) -->
             <div id="todo-items-container" class="space-y-1.5 my-2 flex-grow min-h-[300px]">
+                <!-- Javascript 동적 생성 -->
+            </div>
+        </div>
+
+        <!-- [책 내부 메모장 뷰] 책 전용 독서 분량 관리 화면 -->
+        <div id="view-book-memo" class="hidden flex-grow flex flex-col justify-between space-y-4 py-2" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center border-b border-current/20 pb-2">
+                <div class="flex items-center gap-2 min-w-0 flex-1 mr-2">
+                    <button onclick="closeBookMemoView()" class="text-xs opacity-60 hover:opacity-100 shrink-0">&lt;</button>
+                    <span id="book-memo-title" class="text-base font-bold truncate"></span>
+                </div>
+            </div>
+            
+            <div id="book-items-container" class="space-y-1.5 my-2 flex-grow min-h-[300px] cursor-text" onclick="handleBookContainerClick(event)">
                 <!-- Javascript 동적 생성 -->
             </div>
         </div>
@@ -116,32 +129,26 @@
             
             <!-- 메모RE 상단 툴바 -->
             <div class="flex justify-between items-center border-b border-current/20 pb-2">
-                <!-- 좌측: 뒤로가기 + 할 일 제목 -->
                 <div class="flex items-center gap-2 min-w-0 flex-1 mr-2">
                     <button onclick="closeMemoreView()" class="text-xs opacity-60 hover:opacity-100 shrink-0">&lt;</button>
                     <span id="memore-todo-title" class="text-sm font-bold truncate"></span>
                 </div>
-                <!-- 우측: 컨트롤 버튼 그룹 (셔플, RE, 편집) -->
                 <div class="flex items-center gap-1.5 shrink-0">
                     <button id="memore-shuffle-btn" onclick="shuffleRemainingCards()" class="text-xs opacity-60 hover:opacity-100 px-1 py-0.5 border border-current/20 rounded shrink-0" title="남은 카드 셔플">🔀</button>
-                    <button id="memore-re-btn" onclick="toggleReMode()" class="text-[10px] font-bold opacity-40 hover:opacity-100 px-1.5 py-0.5 border border-current/20 rounded shrink-0 transition-all" title="RE 모드 (앞뒤 반전)">RE</button>
+                    <button id="memore-re-btn" onclick="toggleReMode()" class="text-[10px] font-bold opacity-40 hover:opacity-100 px-1.5 py-0.5 border border-current/20 rounded shrink-0 transition-all" title="RE 모드">RE</button>
                     <button onclick="openMemoreEditModal()" class="text-xs border border-current/30 px-2 py-0.5 rounded opacity-60 hover:opacity-100 shrink-0">편집</button>
                 </div>
             </div>
 
-            <!-- 메모RE 플립 카드 (스와이프 가능 영역) -->
+            <!-- 메모RE 플립 카드 -->
             <div id="memore-card-area" class="flex-grow flex flex-col justify-center items-center my-auto min-h-[260px] relative">
-                
-                <!-- 카드가 남아있을 때 실행되는 메인 3D 플립 카드 -->
                 <div id="memorize-card-wrapper" class="relative h-60 w-full flex items-center justify-center overflow-visible select-none" style="touch-action: none;">
                     <div id="memorize-drag-container" class="w-full h-full absolute" style="will-change: transform, opacity; transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;">
                         <div class="card-perspective">
                             <div id="memore-flip-inner" class="flip-card-inner border border-current/30 rounded-lg">
-                                <!-- 앞면 -->
                                 <div class="flip-card-front flex flex-col justify-center p-6 bg-inherit items-center pointer-events-none">
                                     <div id="memore-card-front" class="text-center text-lg font-bold px-2"></div>
                                 </div>
-                                <!-- 뒷면 -->
                                 <div class="flip-card-back flex flex-col justify-center p-6 bg-inherit items-center pointer-events-none">
                                     <div id="memore-card-back" class="text-center text-lg font-bold px-2"></div>
                                 </div>
@@ -150,15 +157,12 @@
                     </div>
                 </div>
 
-                <!-- 암기 완주 성공 시 레이아웃 -->
                 <div id="memore-complete-screen" class="hidden flex flex-col items-center justify-center text-center space-y-4 py-8">
                     <div class="text-sm font-bold">학습 완료</div>
                     <button onclick="closeMemoreView()" class="text-xs border border-current/40 px-4 py-2 rounded hover:opacity-80">돌아가기</button>
                 </div>
-
             </div>
 
-            <!-- 하단 암기 정보 진행 상태 (숫자만 미니멀하게 표시) -->
             <div id="memore-status-bar" class="flex justify-center items-center text-xs opacity-60 border-t border-current/10 pt-2">
                 <span id="memore-left-count" class="font-mono text-xs">0</span>
             </div>
@@ -168,7 +172,7 @@
 
     <!-- [길게 누르기 미니 팝업] -->
     <div id="popup-menu" class="hidden fixed z-50 bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 text-xs rounded-lg shadow-xl p-1 flex items-center gap-1 -translate-x-1/2 -translate-y-full transition-opacity" onclick="event.stopPropagation()">
-        <button onclick="triggerMemoreFromPopup()" class="px-2 py-1 hover:bg-white/20 dark:hover:bg-black/10 rounded font-bold" title="메모RE">+</button>
+        <button onclick="triggerActionFromPopup()" class="px-2 py-1 hover:bg-white/20 dark:hover:bg-black/10 rounded font-bold" title="열기">+</button>
         <span class="opacity-20">|</span>
         <button onclick="triggerDeleteFromPopup()" class="px-2 py-1 hover:bg-white/20 dark:hover:bg-black/10 rounded text-red-400 dark:text-red-600 text-[11px]">삭제</button>
     </div>
@@ -181,17 +185,13 @@
                 <button onclick="closeMemoreEditModal()" class="opacity-40 hover:opacity-100">×</button>
             </div>
 
-            <!-- 새 카드 등록 -->
             <div class="space-y-2">
                 <input type="text" id="add-card-front" placeholder="앞면" class="w-full border border-current/20 p-1.5 text-xs rounded bg-transparent outline-none">
                 <input type="text" id="add-card-back" placeholder="뒷면" class="w-full border border-current/20 p-1.5 text-xs rounded bg-transparent outline-none">
                 <button onclick="addMemoreCard()" class="w-full bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 py-1.5 text-xs rounded font-bold">+</button>
             </div>
 
-            <!-- 카드 리스트 -->
-            <div id="memore-card-list" class="space-y-1.5 max-h-48 overflow-y-auto pt-2 border-t border-current/10">
-                <!-- Javascript 로 로드 -->
-            </div>
+            <div id="memore-card-list" class="space-y-1.5 max-h-48 overflow-y-auto pt-2 border-t border-current/10"></div>
 
             <button onclick="closeMemoreEditModal()" class="w-full border border-current/20 py-1.5 text-xs rounded">닫기</button>
         </div>
@@ -199,7 +199,7 @@
 
     <!-- 스크립트 로직 -->
     <script>
-        const STORAGE_KEY = 'planner_memore_data_v5';
+        const STORAGE_KEY = 'planner_memore_data_v6';
         const THEME_KEY = 'planner_theme_v1';
 
         let appData = {
@@ -211,7 +211,7 @@
         let pressTimer = null;
         let selectedTodoForPopup = null;
 
-        // 메모RE 내부 스위프 및 RE모드 상태 변수
+        // 메모RE 상태 변수
         let currentMemorizeIndex = 0;
         let memorizeList = [];
         let unlearnedMemorizeList = [];
@@ -234,7 +234,8 @@
                     id: 'todo_' + Date.now(),
                     text: '',
                     done: false,
-                    memoreCards: []
+                    memoreCards: [],
+                    bookMemos: []
                 });
                 saveData();
             }
@@ -284,7 +285,8 @@
             }
         }
 
-        // ==================== 날짜 파싱 및 정렬 로직 ====================
+        // ==================== 날짜 및 책 파싱/정렬 로직 ====================
+        // 날짜 양식 파싱 (MM.DD)
         function parseTodoDate(text) {
             const regex = /^(\d{2}\.\d{2})\s+(.+)/;
             const match = text.match(regex);
@@ -300,8 +302,41 @@
             };
         }
 
+        // 책 형식 파싱: [책제목] [현재쪽수/전체쪽수]
+        function parseBookInfo(text) {
+            const parsedDate = parseTodoDate(text);
+            const content = parsedDate.content;
+            const bookRegex = /^\[([^\]]+)\]\s+\[(\d+)\/(\d+)\]$/;
+            const match = content.match(bookRegex);
+            if (match) {
+                return {
+                    isBook: true,
+                    dateStr: parsedDate.dateStr,
+                    title: match[1],
+                    currentPages: parseInt(match[2], 10),
+                    totalPages: parseInt(match[3], 10)
+                };
+            }
+            return { isBook: false };
+        }
+
+        // 정렬 순서: 1. 책 항목 최상단  2. 날짜 있는 항목  3. 일반 항목
         function sortTodos() {
             appData.todos.sort((a, b) => {
+                const bookA = parseBookInfo(a.text);
+                const bookB = parseBookInfo(b.text);
+
+                // 둘 다 책 항목인 경우
+                if (bookA.isBook && bookB.isBook) {
+                    if (!bookA.dateStr && !bookB.dateStr) return 0;
+                    if (!bookA.dateStr) return -1;
+                    if (!bookB.dateStr) return 1;
+                    return bookA.dateStr.localeCompare(bookB.dateStr);
+                }
+                if (bookA.isBook) return -1;
+                if (bookB.isBook) return 1;
+
+                // 둘 다 일반 항목인 경우
                 const parsedA = parseTodoDate(a.text);
                 const parsedB = parseTodoDate(b.text);
 
@@ -313,7 +348,36 @@
             });
         }
 
-        // 완료된 할 일 항목 일괄 삭제 (X 버튼 기능)
+        // 책 쪽수 자동 계산 및 제목 업데이트
+        function updateBookPagesFromMemos(todo) {
+            const bookInfo = parseBookInfo(todo.text);
+            if (!bookInfo.isBook || !todo.bookMemos) return;
+
+            let maxPage = 1;
+            todo.bookMemos.forEach(memo => {
+                if (memo.done) {
+                    const pageRegex = /(\d+)-(\d+)/;
+                    const match = memo.text.match(pageRegex);
+                    if (match) {
+                        const endPage = parseInt(match[2], 10);
+                        if (endPage > maxPage) {
+                            maxPage = endPage;
+                        }
+                    }
+                }
+            });
+
+            if (maxPage > bookInfo.totalPages) {
+                maxPage = bookInfo.totalPages;
+            }
+
+            // 책 제목 포맷 재구성
+            const datePrefix = bookInfo.dateStr ? `${bookInfo.dateStr} ` : '';
+            todo.text = `${datePrefix}[${bookInfo.title}] [${maxPage}/${bookInfo.totalPages}]`;
+            saveData();
+        }
+
+        // 완료 항목 일괄 삭제
         function clearCompletedTodos() {
             appData.todos = appData.todos.filter(todo => !todo.done);
             if (appData.todos.length === 0) {
@@ -321,7 +385,8 @@
                     id: 'todo_' + Date.now(),
                     text: '',
                     done: false,
-                    memoreCards: []
+                    memoreCards: [],
+                    bookMemos: []
                 });
             }
             saveData();
@@ -329,7 +394,7 @@
             renderTodoList();
         }
 
-        // 완주 횟수 카운트 증가 및 텍스트 갱신 ([1], [2] 형식)
+        // 메모RE 완주 횟수 갱신 ([1], [2])
         function incrementTodoCount(todoId) {
             const todo = appData.todos.find(t => t.id === todoId);
             if (!todo) return;
@@ -350,7 +415,6 @@
             document.getElementById('memore-todo-title').innerText = todo.text;
         }
 
-        // 배열 셔플 함수
         function shuffle(arr) {
             if (!Array.isArray(arr)) return [];
             const result = [...arr];
@@ -363,7 +427,7 @@
             return result;
         }
 
-        // 입력창 이외의 여백 클릭 시 포커스 해제
+        // 입력창 이외 클릭 시 포커스 해제
         function handleOutsideClick(e) {
             hidePopupMenu();
             
@@ -377,7 +441,7 @@
             }
         }
 
-        // 단일 할 일 DOM 생성 함수 (아이폰 메모장 수준 글자 크기: text-base 적용)
+        // 단일 할 일/책 DOM 생성
         function createTodoRowDOM(todo) {
             const wrapper = document.createElement('div');
             wrapper.className = 'todo-row group relative py-1.5 border-b border-current/10 flex items-center justify-between text-base transition-all';
@@ -392,18 +456,15 @@
             input.value = todo.text;
             input.className = `w-full bg-transparent outline-none text-base font-normal tracking-tight ${todo.done ? 'done-line' : ''}`;
             
-            // 실시간 상태 반영
             input.oninput = () => {
                 todo.text = input.value;
                 saveData();
             };
 
-            // 편집 완료 시 정렬
             input.onblur = () => {
                 saveData();
             };
 
-            // 엔터 및 백스페이스 처리
             input.onkeydown = (e) => {
                 if (e.key === 'Enter') {
                     e.preventDefault();
@@ -412,7 +473,8 @@
                         id: 'todo_' + Date.now(),
                         text: '',
                         done: false,
-                        memoreCards: []
+                        memoreCards: [],
+                        bookMemos: []
                     };
 
                     const currentIndex = appData.todos.findIndex(t => t.id === todo.id);
@@ -490,13 +552,11 @@
                     const touchObj = e.changedTouches ? e.changedTouches[0] : e;
                     const diffX = touchObj.clientX - startX;
 
-                    // 오른쪽 스와이프: 완료 (기본 취소선 + 투명도 조절)
                     if (diffX > 60 && !todo.done) {
                         todo.done = true;
                         input.classList.add('done-line');
                         saveData();
                     }
-                    // 왼쪽 스와이프: 완료 해제
                     else if (diffX < -60 && todo.done) {
                         todo.done = false;
                         input.classList.remove('done-line');
@@ -516,7 +576,7 @@
             return wrapper;
         }
 
-        // 리스트 전체 정렬 및 렌더링
+        // 메인 리스트 전체 렌더링
         function renderTodoList() {
             const container = document.getElementById('todo-items-container');
             if (!container) return;
@@ -534,6 +594,7 @@
                 todo.text = '';
                 todo.done = false;
                 todo.memoreCards = [];
+                todo.bookMemos = [];
                 const row = document.querySelector(`.todo-row[data-id="${id}"]`);
                 if (row) {
                     const input = row.querySelector('input');
@@ -570,11 +631,21 @@
             selectedTodoForPopup = null;
         }
 
-        function triggerMemoreFromPopup() {
+        // 팝업의 '+' 버튼 트리거 (책일 때는 내부 메모장, 일반일 때는 메모RE 연동)
+        function triggerActionFromPopup() {
             if (selectedTodoForPopup) {
                 const todoId = selectedTodoForPopup;
                 hidePopupMenu();
-                openMemoreView(todoId);
+
+                const todo = appData.todos.find(t => t.id === todoId);
+                if (todo) {
+                    const bookInfo = parseBookInfo(todo.text);
+                    if (bookInfo.isBook) {
+                        openBookMemoView(todoId);
+                    } else {
+                        openMemoreView(todoId);
+                    }
+                }
             }
         }
 
@@ -582,6 +653,205 @@
             if (selectedTodoForPopup) {
                 deleteTodo(selectedTodoForPopup);
             }
+        }
+
+        // ==================== 책 전용 내부 메모장 기능 ====================
+        function openBookMemoView(todoId) {
+            activeTodoId = todoId;
+            const todo = appData.todos.find(t => t.id === todoId);
+            if (!todo) return;
+
+            if (!todo.bookMemos) todo.bookMemos = [];
+            if (todo.bookMemos.length === 0) {
+                todo.bookMemos.push({
+                    id: 'bm_' + Date.now(),
+                    text: '',
+                    done: false
+                });
+                saveData();
+            }
+
+            document.getElementById('book-memo-title').innerText = todo.text;
+            document.getElementById('view-todo-list').classList.add('hidden');
+            document.getElementById('view-book-memo').classList.remove('hidden');
+
+            sortBookMemos(todo);
+            renderBookMemoList();
+        }
+
+        function closeBookMemoView() {
+            const todo = appData.todos.find(t => t.id === activeTodoId);
+            if (todo) {
+                updateBookPagesFromMemos(todo);
+            }
+
+            document.getElementById('view-book-memo').classList.add('hidden');
+            document.getElementById('view-todo-list').classList.remove('hidden');
+            activeTodoId = null;
+            sortTodos();
+            renderTodoList();
+        }
+
+        function sortBookMemos(todo) {
+            if (!todo || !todo.bookMemos) return;
+            todo.bookMemos.sort((a, b) => {
+                const parsedA = parseTodoDate(a.text);
+                const parsedB = parseTodoDate(b.text);
+
+                if (!parsedA.dateStr && !parsedB.dateStr) return 0;
+                if (!parsedA.dateStr) return -1;
+                if (!parsedB.dateStr) return 1;
+
+                return parsedA.dateStr.localeCompare(parsedB.dateStr);
+            });
+        }
+
+        function handleBookContainerClick(e) {
+            if (e.target.id === 'view-book-memo' || e.target.id === 'book-items-container') {
+                const container = document.getElementById('book-items-container');
+                const lastInput = container.querySelector('.book-row:last-child input');
+                if (lastInput) {
+                    lastInput.focus();
+                }
+            }
+        }
+
+        function createBookRowDOM(memoItem, todo) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'book-row group relative py-1.5 border-b border-current/10 flex items-center justify-between text-base transition-all';
+            wrapper.dataset.id = memoItem.id;
+
+            let startX = 0;
+            let startY = 0;
+            let isSwiping = false;
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = memoItem.text;
+            input.className = `w-full bg-transparent outline-none text-base font-normal tracking-tight ${memoItem.done ? 'done-line' : ''}`;
+
+            input.oninput = () => {
+                memoItem.text = input.value;
+                saveData();
+                updateBookPagesFromMemos(todo);
+                document.getElementById('book-memo-title').innerText = todo.text;
+            };
+
+            input.onblur = () => {
+                saveData();
+            };
+
+            input.onkeydown = (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+
+                    const newMemo = {
+                        id: 'bm_' + Date.now(),
+                        text: '',
+                        done: false
+                    };
+
+                    const currentIndex = todo.bookMemos.findIndex(m => m.id === memoItem.id);
+                    todo.bookMemos.splice(currentIndex + 1, 0, newMemo);
+                    saveData();
+
+                    const newRow = createBookRowDOM(newMemo, todo);
+                    wrapper.insertAdjacentElement('afterend', newRow);
+
+                    const newInput = newRow.querySelector('input');
+                    if (newInput) {
+                        newInput.focus();
+                    }
+                }
+                else if (e.key === 'Backspace' && input.value === '') {
+                    const prevRow = wrapper.previousElementSibling;
+                    if (prevRow && todo.bookMemos.length > 1) {
+                        e.preventDefault();
+
+                        todo.bookMemos = todo.bookMemos.filter(m => m.id !== memoItem.id);
+                        saveData();
+                        updateBookPagesFromMemos(todo);
+                        document.getElementById('book-memo-title').innerText = todo.text;
+
+                        const prevInput = prevRow.querySelector('input');
+                        wrapper.remove();
+
+                        if (prevInput) {
+                            prevInput.focus();
+                            const len = prevInput.value.length;
+                            prevInput.setSelectionRange(len, len);
+                        }
+                    }
+                }
+            };
+
+            wrapper.appendChild(input);
+
+            // 독서 메모 스와이프 제스처 (완료/미완료)
+            const handleStart = (e) => {
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                startX = clientX;
+                startY = clientY;
+                isSwiping = false;
+            };
+
+            const handleMove = (e) => {
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const diffX = clientX - startX;
+                const diffY = clientY - startY;
+
+                if (Math.abs(diffX) > 10 || Math.abs(diffY) > 10) {
+                    isSwiping = true;
+                }
+            };
+
+            const handleEnd = (e) => {
+                if (isSwiping) {
+                    const touchObj = e.changedTouches ? e.changedTouches[0] : e;
+                    const diffX = touchObj.clientX - startX;
+
+                    if (diffX > 60 && !memoItem.done) {
+                        memoItem.done = true;
+                        input.classList.add('done-line');
+                        saveData();
+                        updateBookPagesFromMemos(todo);
+                        document.getElementById('book-memo-title').innerText = todo.text;
+                    }
+                    else if (diffX < -60 && memoItem.done) {
+                        memoItem.done = false;
+                        input.classList.remove('done-line');
+                        saveData();
+                        updateBookPagesFromMemos(todo);
+                        document.getElementById('book-memo-title').innerText = todo.text;
+                    }
+                }
+            };
+
+            wrapper.addEventListener('touchstart', handleStart, { passive: true });
+            wrapper.addEventListener('touchmove', handleMove, { passive: true });
+            wrapper.addEventListener('touchend', handleEnd);
+
+            wrapper.addEventListener('mousedown', handleStart);
+            wrapper.addEventListener('mousemove', handleMove);
+            wrapper.addEventListener('mouseup', handleEnd);
+
+            return wrapper;
+        }
+
+        function renderBookMemoList() {
+            const container = document.getElementById('book-items-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const todo = appData.todos.find(t => t.id === activeTodoId);
+            if (!todo || !todo.bookMemos) return;
+
+            todo.bookMemos.forEach(memo => {
+                const row = createBookRowDOM(memo, todo);
+                container.appendChild(row);
+            });
         }
 
         // ==================== 메모RE 암기 모드 기능 ====================
