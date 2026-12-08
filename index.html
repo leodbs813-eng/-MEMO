@@ -19,6 +19,7 @@
             -ms-user-select: none;
             user-select: none;
             -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
         }
 
         input, textarea {
@@ -28,29 +29,227 @@
             user-select: text !important;
         }
 
+        /* macOS 시스템 폰트 우선 (애플 기기: SF Pro + Apple SD Gothic Neo) */
         body {
-            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Helvetica Neue', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            letter-spacing: -0.01em;
             transition: background-color 0.2s ease, color 0.2s ease;
         }
 
-        /* 테마 설정 */
+        /* ==================== 테마 (macOS 색 체계) ==================== */
         body.theme-white {
             background-color: #ffffff;
-            color: #111111;
-            --panel: #ffffff;
+            color: #1d1d1f;
+            --accent: #007aff;
+            --danger: #ff3b30;
+            --hair: rgba(0, 0, 0, 0.1);
+            --fill: rgba(0, 0, 0, 0.05);
+            --fill-strong: rgba(0, 0, 0, 0.09);
+            --material: rgba(246, 246, 246, 0.78);
+            --sheet: #ffffff;
+            --card: #ffffff;
+            --shadow: 0 10px 32px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
         }
         body.theme-dark {
-            background-color: #121212;
-            color: #e0e0e0;
-            --panel: #1e1e1e;
+            background-color: #1e1e1e;
+            color: #f5f5f7;
+            --accent: #0a84ff;
+            --danger: #ff453a;
+            --hair: rgba(255, 255, 255, 0.12);
+            --fill: rgba(255, 255, 255, 0.07);
+            --fill-strong: rgba(255, 255, 255, 0.13);
+            --material: rgba(44, 44, 46, 0.78);
+            --sheet: #2c2c2e;
+            --card: #2c2c2e;
+            --shadow: 0 10px 32px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
         }
         body.theme-ivory {
             background-color: #f7f4eb;
             color: #2b2927;
-            --panel: #fbf9f3;
+            --accent: #007aff;
+            --danger: #ff3b30;
+            --hair: rgba(60, 50, 30, 0.13);
+            --fill: rgba(60, 50, 30, 0.06);
+            --fill-strong: rgba(60, 50, 30, 0.1);
+            --material: rgba(250, 247, 240, 0.8);
+            --sheet: #fbf9f3;
+            --card: #fdfbf6;
+            --shadow: 0 10px 32px rgba(60, 50, 30, 0.14), 0 2px 6px rgba(60, 50, 30, 0.06);
         }
+
+        /* 반투명 메뉴 재질 (macOS 메뉴/팝오버) */
         .panel {
-            background-color: var(--panel);
+            background-color: var(--material);
+            -webkit-backdrop-filter: saturate(180%) blur(24px);
+            backdrop-filter: saturate(180%) blur(24px);
+            border-radius: 10px;
+            box-shadow: var(--shadow), 0 0 0 0.5px var(--hair);
+        }
+
+        /* 시트(모달) */
+        .mac-sheet {
+            background-color: var(--sheet);
+            border-radius: 12px;
+            box-shadow: var(--shadow), 0 0 0 0.5px var(--hair);
+        }
+
+        /* 머리카락 굵기 구분선 */
+        .hairline { border-bottom: 0.5px solid var(--hair); }
+        .hairline-top { border-top: 0.5px solid var(--hair); }
+        .mac-sep { height: 0.5px; background: var(--hair); margin: 4px 6px; }
+
+        /* 툴바 버튼 */
+        .mac-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            height: 22px;
+            min-width: 28px;
+            padding: 0 8px;
+            font-size: 11px;
+            font-weight: 500;
+            line-height: 1;
+            border-radius: 6px;
+            background-color: var(--fill);
+            color: inherit;
+            opacity: 0.7;
+            transition: opacity 0.15s ease, background-color 0.15s ease;
+            flex-shrink: 0;
+        }
+        
+        .mac-btn:active { background-color: var(--fill-strong); }
+        .mac-btn.is-on {
+            opacity: 1;
+            background-color: var(--accent);
+            color: #ffffff;
+        }
+        .mac-btn.is-active { opacity: 1; }
+
+        /* 아이콘 버튼 (뒤로가기 등) */
+        .mac-icon-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            margin-left: -6px;
+            border-radius: 6px;
+            opacity: 0.6;
+            transition: opacity 0.15s ease, background-color 0.15s ease;
+            flex-shrink: 0;
+        }
+        .mac-icon-btn:active { opacity: 1; background-color: var(--fill); }
+
+        /* 메뉴 항목 (hover 시 강조색) */
+        .mac-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            min-width: 0;
+            padding: 5px 8px;
+            border-radius: 6px;
+            text-align: left;
+            font-size: 13px;
+        }
+        .mac-menu-item:active {
+            background-color: var(--accent);
+            color: #ffffff;
+        }
+        .mac-menu-item .check {
+            width: 10px;
+            font-size: 11px;
+            flex-shrink: 0;
+            text-align: center;
+        }
+
+        /* 길게 누르기 메뉴 버튼 */
+        .mac-pill {
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        .mac-pill:active {
+            background-color: var(--accent);
+            color: #ffffff;
+        }
+        .mac-pill.is-danger { color: var(--danger); }
+        .mac-pill.is-danger:active {
+            background-color: var(--danger);
+            color: #ffffff;
+        }
+        .mac-vsep {
+            width: 0.5px;
+            height: 14px;
+            background: var(--hair);
+            flex-shrink: 0;
+        }
+
+        /* 입력칸 */
+        .mac-field {
+            width: 100%;
+            padding: 6px 9px;
+            font-size: 13px;
+            border-radius: 6px;
+            background-color: var(--fill);
+            border: 0.5px solid var(--hair);
+            outline: none;
+            color: inherit;
+            transition: box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+        .mac-field:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+        }
+
+        /* 주 버튼 / 보조 버튼 */
+        .mac-primary, .mac-secondary {
+            width: 100%;
+            padding: 6px 10px;
+            font-size: 13px;
+            font-weight: 500;
+            border-radius: 6px;
+            transition: filter 0.15s ease, background-color 0.15s ease;
+        }
+        .mac-primary {
+            background-color: var(--accent);
+            color: #ffffff;
+            box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.15);
+        }
+        .mac-primary:active { filter: brightness(0.9); }
+        .mac-secondary {
+            background-color: var(--fill);
+            color: inherit;
+        }
+        .mac-secondary:active { background-color: var(--fill-strong); }
+
+        /* 줄 오른쪽 배지 */
+        .mac-badge {
+            font-size: 11px;
+            font-weight: 500;
+            line-height: 1;
+            padding: 4px 7px;
+            border-radius: 9999px;
+            background-color: var(--fill);
+            opacity: 0.65;
+            transition: opacity 0.15s ease, background-color 0.15s ease;
+            flex-shrink: 0;
+        }
+        .mac-badge:active { opacity: 1; background-color: var(--fill-strong); }
+
+        /* 마우스가 있는 기기에서만 hover 강조 (터치에서는 눌린 순간만 강조) */
+        @media (hover: hover) {
+            .mac-btn:hover { opacity: 1; }
+            .mac-icon-btn:hover { opacity: 1; background-color: var(--fill); }
+            .mac-menu-item:hover { background-color: var(--accent); color: #ffffff; }
+            .mac-pill:hover { background-color: var(--accent); color: #ffffff; }
+            .mac-pill.is-danger:hover { background-color: var(--danger); color: #ffffff; }
+            .mac-badge:hover { opacity: 1; background-color: var(--fill-strong); }
         }
 
         /* 취소선 + 투명도 조절 완료 스타일 */
@@ -70,20 +269,27 @@
         }
         .tag-dot.is-empty {
             border: 1.5px dashed currentColor;
-            opacity: 0.4;
+            opacity: 0.35;
         }
         .tag-dot.is-all {
             background-color: #ffffff;
-            border: 1px solid rgba(128, 128, 128, 0.6);
+            border: 1px solid rgba(128, 128, 128, 0.55);
         }
         /* 상단 태그 버튼 안의 원은 버튼 높이에 맞춰 약간 작게 */
         #tag-btn .tag-dot {
             width: 12px;
             height: 12px;
         }
+        .swatch {
+            width: 22px;
+            height: 22px;
+            border-radius: 9999px;
+            box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.15);
+            transition: transform 0.12s ease;
+        }
+        .swatch:active { transform: scale(0.92); }
         .swatch.selected {
-            outline: 2px solid currentColor;
-            outline-offset: 2px;
+            box-shadow: 0 0 0 2px var(--sheet), 0 0 0 3.5px var(--accent);
         }
 
         /* 그룹 접기/펼치기 화살표 */
@@ -118,7 +324,9 @@
             left: 0;
             width: 100%;
             height: 100%;
-            border-radius: 0.375rem;
+            border-radius: 14px;
+            background-color: var(--card);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.08), 0 0 0 0.5px var(--hair);
         }
         .flip-card-back {
             transform: rotateY(180deg);
@@ -139,27 +347,26 @@
 <body class="min-h-screen theme-white flex flex-col justify-between" onclick="handleOutsideClick(event)">
 
     <!-- 상단 헤더: 태그 / 완료 항목 일괄 삭제(X) / 테마 전환 -->
-    <header class="p-4 flex justify-end items-center gap-2 max-w-md mx-auto w-full shrink-0">
+    <header class="p-4 flex justify-end items-center gap-1.5 max-w-md mx-auto w-full shrink-0">
         <div class="relative">
-            <button id="tag-btn" onclick="toggleTagPanel(); event.stopPropagation();" class="text-[11px] opacity-40 hover:opacity-100 transition-opacity border border-current px-2 py-0.5 rounded flex items-center gap-1" title="태그">
-                <span id="tag-btn-dot" class="tag-dot is-all"></span><span id="tag-btn-label" class="hidden max-w-[80px] truncate"></span><span>&#8203;</span>
+            <button id="tag-btn" onclick="toggleTagPanel(); event.stopPropagation();" class="mac-btn" title="태그">
+                <span id="tag-btn-dot" class="tag-dot is-all"></span><span id="tag-btn-label" class="hidden max-w-[80px] truncate"></span>
             </button>
 
             <!-- 태그 패널 -->
-            <div id="tag-panel" class="hidden absolute right-0 top-full mt-1.5 z-40 w-52 panel border border-current/20 rounded-lg p-1.5 shadow-lg text-xs" onclick="event.stopPropagation()">
-                <div id="tag-list" class="space-y-0.5"></div>
-                <div class="border-t border-current/10 mt-1 pt-1">
-                    <button id="tag-add-toggle" onclick="toggleTagForm()" class="w-full text-left px-2 py-1 rounded opacity-50 hover:opacity-100">+</button>
-                    <div id="tag-form" class="hidden space-y-2 px-1 pt-1 pb-1">
-                        <div id="tag-swatches" class="flex flex-wrap gap-2 px-1 py-1"></div>
-                        <input type="text" id="tag-name-input" placeholder="이름" class="w-full border border-current/20 p-1.5 text-xs rounded bg-transparent outline-none">
-                        <button onclick="addTag()" class="w-full bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 py-1.5 text-xs rounded font-bold">추가</button>
-                    </div>
+            <div id="tag-panel" class="hidden absolute right-0 top-full mt-1.5 z-40 w-56 panel p-1" onclick="event.stopPropagation()">
+                <div id="tag-list"></div>
+                <div class="mac-sep"></div>
+                <button id="tag-add-toggle" onclick="toggleTagForm()" class="mac-menu-item"><span class="check"></span><span class="opacity-80">+</span></button>
+                <div id="tag-form" class="hidden space-y-2.5 px-2 pt-1.5 pb-1.5">
+                    <div id="tag-swatches" class="flex flex-wrap gap-2.5 px-0.5 py-1"></div>
+                    <input type="text" id="tag-name-input" placeholder="이름" class="mac-field">
+                    <button onclick="addTag()" class="mac-primary">추가</button>
                 </div>
             </div>
         </div>
-        <button onclick="clearCompletedTodos(); event.stopPropagation();" class="text-[11px] opacity-40 hover:opacity-100 transition-opacity border border-current px-2 py-0.5 rounded" title="완료된 항목 일괄 삭제">X</button>
-        <button onclick="cycleTheme(); event.stopPropagation();" class="text-[11px] opacity-40 hover:opacity-100 transition-opacity border border-current px-2 py-0.5 rounded">
+        <button onclick="clearCompletedTodos(); event.stopPropagation();" class="mac-btn" title="완료된 항목 일괄 삭제">X</button>
+        <button onclick="cycleTheme(); event.stopPropagation();" class="mac-btn">
             <span id="theme-label">White</span>
         </button>
     </header>
@@ -170,10 +377,12 @@
         <!-- [메모 뷰] 메인 목록과 모든 내부 메모가 같은 화면을 사용 -->
         <div id="view-todo-list" class="flex-grow flex flex-col cursor-text">
             <!-- 내부 메모일 때만 보이는 상단 바 -->
-            <div id="nav-bar" class="hidden flex justify-between items-center border-b border-current/20 pb-2" onclick="event.stopPropagation()">
-                <div class="flex items-center gap-2 min-w-0 flex-1 mr-2">
-                    <button onclick="navBack()" class="text-xs opacity-60 hover:opacity-100 shrink-0">&lt;</button>
-                    <span id="nav-title" class="text-base font-bold truncate"></span>
+            <div id="nav-bar" class="hidden flex justify-between items-center hairline pb-2" onclick="event.stopPropagation()">
+                <div class="flex items-center gap-1 min-w-0 flex-1 mr-2">
+                    <button onclick="navBack()" class="mac-icon-btn" title="뒤로">
+                        <svg width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="7,1.5 1.8,7 7,12.5"/></svg>
+                    </button>
+                    <span id="nav-title" class="text-base font-semibold truncate"></span>
                 </div>
             </div>
             <div id="todo-items-container" class="space-y-1.5 my-2 flex-grow min-h-[300px]">
@@ -185,15 +394,19 @@
         <div id="view-memore" class="hidden flex-grow flex flex-col justify-between space-y-6 py-2" onclick="event.stopPropagation()">
 
             <!-- 메모RE 상단 툴바 -->
-            <div class="flex justify-between items-center border-b border-current/20 pb-2">
-                <div class="flex items-center gap-2 min-w-0 flex-1 mr-2">
-                    <button onclick="closeMemoreView()" class="text-xs opacity-60 hover:opacity-100 shrink-0">&lt;</button>
-                    <span id="memore-todo-title" class="text-sm font-bold truncate"></span>
+            <div class="flex justify-between items-center hairline pb-2">
+                <div class="flex items-center gap-1 min-w-0 flex-1 mr-2">
+                    <button onclick="closeMemoreView()" class="mac-icon-btn" title="뒤로">
+                        <svg width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="7,1.5 1.8,7 7,12.5"/></svg>
+                    </button>
+                    <span id="memore-todo-title" class="text-sm font-semibold truncate"></span>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button id="memore-shuffle-btn" onclick="shuffleRemainingCards()" class="text-xs opacity-60 hover:opacity-100 px-1 py-0.5 border border-current/20 rounded shrink-0" title="남은 카드 셔플">🔀</button>
-                    <button id="memore-re-btn" onclick="toggleReMode()" class="text-[10px] font-bold opacity-40 hover:opacity-100 px-1.5 py-0.5 border border-current/20 rounded shrink-0 transition-all" title="RE 모드">RE</button>
-                    <button onclick="openMemoreEditModal()" class="text-xs border border-current/30 px-2 py-0.5 rounded opacity-60 hover:opacity-100 shrink-0">편집</button>
+                    <button id="memore-shuffle-btn" onclick="shuffleRemainingCards()" class="mac-btn" title="남은 카드 셔플">
+                        <svg width="13" height="11" viewBox="0 0 13 11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1 2.5h2.2c1.4 0 2.2.6 3 1.9l1 1.7c.8 1.3 1.6 1.9 3 1.9H12"/><path d="M1 8h2.2c1 0 1.7-.3 2.3-1"/><path d="M7.6 3.5c.6-.7 1.3-1 2.4-1H12"/><polyline points="10.3,0.8 12,2.5 10.3,4.2"/><polyline points="10.3,6.3 12,8 10.3,9.7"/></svg>
+                    </button>
+                    <button id="memore-re-btn" onclick="toggleReMode()" class="mac-btn" title="RE 모드">RE</button>
+                    <button onclick="openMemoreEditModal()" class="mac-btn">편집</button>
                 </div>
             </div>
 
@@ -202,12 +415,12 @@
                 <div id="memorize-card-wrapper" class="relative h-60 w-full flex items-center justify-center overflow-visible select-none" style="touch-action: none;">
                     <div id="memorize-drag-container" class="w-full h-full absolute" style="will-change: transform, opacity; transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;">
                         <div class="card-perspective">
-                            <div id="memore-flip-inner" class="flip-card-inner border border-current/30 rounded-lg">
-                                <div class="flip-card-front flex flex-col justify-center p-6 bg-inherit items-center pointer-events-none">
-                                    <div id="memore-card-front" class="text-center text-lg font-bold px-2"></div>
+                            <div id="memore-flip-inner" class="flip-card-inner">
+                                <div class="flip-card-front flex flex-col justify-center p-6 items-center pointer-events-none">
+                                    <div id="memore-card-front" class="text-center text-lg font-semibold px-2"></div>
                                 </div>
-                                <div class="flip-card-back flex flex-col justify-center p-6 bg-inherit items-center pointer-events-none">
-                                    <div id="memore-card-back" class="text-center text-lg font-bold px-2"></div>
+                                <div class="flip-card-back flex flex-col justify-center p-6 items-center pointer-events-none">
+                                    <div id="memore-card-back" class="text-center text-lg font-semibold px-2"></div>
                                 </div>
                             </div>
                         </div>
@@ -215,41 +428,43 @@
                 </div>
 
                 <div id="memore-complete-screen" class="hidden flex flex-col items-center justify-center text-center space-y-4 py-8">
-                    <div class="text-sm font-bold">학습 완료</div>
-                    <button onclick="closeMemoreView()" class="text-xs border border-current/40 px-4 py-2 rounded hover:opacity-80">돌아가기</button>
+                    <div class="text-sm font-semibold">학습 완료</div>
+                    <button onclick="closeMemoreView()" class="mac-secondary" style="width:auto; padding:6px 18px;">돌아가기</button>
                 </div>
             </div>
 
-            <div id="memore-status-bar" class="flex justify-center items-center text-xs opacity-60 border-t border-current/10 pt-2">
-                <span id="memore-left-count" class="font-mono text-xs">0</span>
+            <div id="memore-status-bar" class="flex justify-center items-center text-xs opacity-60 hairline-top pt-2">
+                <span id="memore-left-count" class="text-xs tabular-nums">0</span>
             </div>
         </div>
 
     </main>
 
     <!-- [길게 누르기 미니 팝업] 메모 / 카드 / 그룹 / 삭제 -->
-    <div id="popup-menu" class="hidden fixed z-50 bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 text-xs rounded-lg shadow-xl p-1 flex items-center gap-1 -translate-x-1/2 -translate-y-full transition-opacity" onclick="event.stopPropagation()"></div>
+    <div id="popup-menu" class="hidden fixed z-50 panel p-1 flex items-center gap-0.5 -translate-x-1/2 -translate-y-full" onclick="event.stopPropagation()"></div>
 
     <!-- [태그 선택 팝업] 줄 앞 원을 눌렀을 때 -->
-    <div id="tag-picker" class="hidden fixed z-50 panel border border-current/20 rounded-lg shadow-lg p-1 text-xs min-w-[120px] max-w-[220px]" onclick="event.stopPropagation()"></div>
+    <div id="tag-picker" class="hidden fixed z-50 panel p-1 min-w-[140px] max-w-[220px]" onclick="event.stopPropagation()"></div>
 
     <!-- [모달] 메모RE 카드 편집 모달 -->
-    <div id="modal-memore-edit" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onclick="event.stopPropagation()">
-        <div class="bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 border border-current/20 w-full max-w-xs p-4 rounded-lg space-y-3">
-            <div class="flex justify-between items-center border-b border-current/10 pb-2">
-                <span class="text-xs font-bold">카드 관리</span>
-                <button onclick="closeMemoreEditModal()" class="opacity-40 hover:opacity-100">×</button>
+    <div id="modal-memore-edit" class="hidden fixed inset-0 bg-black/25 z-50 flex items-center justify-center p-4" onclick="event.stopPropagation()">
+        <div class="mac-sheet w-full max-w-xs p-4 space-y-3">
+            <div class="flex justify-between items-center pb-1">
+                <span class="text-[13px] font-semibold">카드 관리</span>
+                <button onclick="closeMemoreEditModal()" class="mac-icon-btn" style="margin-left:0; margin-right:-6px;" title="닫기">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="1.5" y1="1.5" x2="8.5" y2="8.5"/><line x1="8.5" y1="1.5" x2="1.5" y2="8.5"/></svg>
+                </button>
             </div>
 
             <div class="space-y-2">
-                <input type="text" id="add-card-front" placeholder="앞면" class="w-full border border-current/20 p-1.5 text-xs rounded bg-transparent outline-none">
-                <input type="text" id="add-card-back" placeholder="뒷면" class="w-full border border-current/20 p-1.5 text-xs rounded bg-transparent outline-none">
-                <button onclick="addMemoreCard()" class="w-full bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 py-1.5 text-xs rounded font-bold">+</button>
+                <input type="text" id="add-card-front" placeholder="앞면" class="mac-field">
+                <input type="text" id="add-card-back" placeholder="뒷면" class="mac-field">
+                <button onclick="addMemoreCard()" class="mac-primary">+</button>
             </div>
 
-            <div id="memore-card-list" class="space-y-1.5 max-h-48 overflow-y-auto pt-2 border-t border-current/10"></div>
+            <div id="memore-card-list" class="space-y-1 max-h-48 overflow-y-auto pt-3 hairline-top"></div>
 
-            <button onclick="closeMemoreEditModal()" class="w-full border border-current/20 py-1.5 text-xs rounded">닫기</button>
+            <button onclick="closeMemoreEditModal()" class="mac-secondary">닫기</button>
         </div>
     </div>
 
@@ -258,7 +473,13 @@
         const STORAGE_KEY = 'planner_data_v7';
         const LEGACY_KEY = 'planner_memore_data_v6';
         const THEME_KEY = 'planner_theme_v1';
-        const TAG_COLORS = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#8b5cf6', '#ec4899', '#6b7280'];
+        // macOS 시스템 색상
+        const TAG_COLORS = ['#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#007aff', '#af52de', '#ff2d55', '#8e8e93'];
+        // 이전 버전 팔레트 → macOS 색상 변환
+        const OLD_COLOR_MAP = {
+            '#ef4444': '#ff3b30', '#f97316': '#ff9500', '#eab308': '#ffcc00', '#22c55e': '#34c759',
+            '#3b82f6': '#007aff', '#8b5cf6': '#af52de', '#ec4899': '#ff2d55', '#6b7280': '#8e8e93'
+        };
 
         /*
          * 데이터 구조
@@ -396,6 +617,10 @@
                     }
                 } catch (e) {}
             }
+
+            appData.tags.forEach(t => {
+                if (OLD_COLOR_MAP[t.color]) t.color = OLD_COLOR_MAP[t.color];
+            });
 
             // 존재하지 않는 태그 참조 정리
             const tagIds = new Set(appData.tags.map(t => t.id));
@@ -627,7 +852,7 @@
             const isGroupItem = !!group;
 
             const wrapper = document.createElement('div');
-            wrapper.className = 'todo-row group relative py-1.5 border-b border-current/10 flex items-center justify-between text-base transition-all';
+            wrapper.className = 'todo-row group relative py-1.5 hairline flex items-center justify-between text-base transition-all';
 
             wrapper.dataset.id = node.id;
 
@@ -724,7 +949,7 @@
 
             if (node.group && node.collapsed && node.items.length > 0) {
                 const cnt = document.createElement('span');
-                cnt.className = 'text-[10px] opacity-40 font-mono mr-1';
+                cnt.className = 'text-[11px] opacity-40 tabular-nums mr-1';
                 cnt.textContent = node.items.length;
                 badges.appendChild(cnt);
             }
@@ -732,7 +957,7 @@
             const innerCount = node.children.filter(c => c.text.trim() !== '').length;
             if (innerCount > 0) {
                 const innerBadge = document.createElement('button');
-                innerBadge.className = 'text-xs px-1.5 py-0.5 border border-current/20 rounded opacity-40 hover:opacity-100 shrink-0';
+                innerBadge.className = 'mac-badge';
                 innerBadge.textContent = `${innerCount} ›`;
                 innerBadge.onclick = (e) => {
                     e.stopPropagation();
@@ -743,7 +968,7 @@
 
             if (node.cards.length > 0) {
                 const memoreBadge = document.createElement('button');
-                memoreBadge.className = 'memore-badge text-xs px-1.5 py-0.5 border border-current/20 rounded opacity-40 hover:opacity-100 shrink-0';
+                memoreBadge.className = 'memore-badge mac-badge';
                 memoreBadge.textContent = `+${node.cards.length}`;
                 memoreBadge.onclick = (e) => {
                     e.stopPropagation();
@@ -960,13 +1185,11 @@
             actions.forEach((a, i) => {
                 if (i > 0) {
                     const sep = document.createElement('span');
-                    sep.className = 'opacity-20';
-                    sep.textContent = '|';
+                    sep.className = 'mac-vsep';
                     popup.appendChild(sep);
                 }
                 const btn = document.createElement('button');
-                btn.className = 'px-2 py-1 hover:bg-white/20 dark:hover:bg-black/10 rounded text-[11px]' +
-                    (a.danger ? ' text-red-400 dark:text-red-600' : '');
+                btn.className = 'mac-pill' + (a.danger ? ' is-danger' : '');
                 btn.textContent = a.label;
                 btn.onclick = (e) => {
                     e.stopPropagation();
@@ -1021,8 +1244,7 @@
                 label.textContent = '';
                 label.classList.add('hidden');
             }
-            btn.classList.toggle('opacity-40', !tag);
-            btn.classList.toggle('opacity-100', !!tag);
+            btn.classList.toggle('is-active', !!tag);
         }
 
         function toggleTagPanel() {
@@ -1063,11 +1285,16 @@
 
             const makeRow = (tag) => {
                 const row = document.createElement('div');
-                row.className = 'flex items-center';
+                row.className = 'flex items-center gap-0.5';
 
                 const btn = document.createElement('button');
                 const isActive = tag ? active === tag.id : !active;
-                btn.className = 'flex-1 min-w-0 flex items-center gap-2 px-2 py-1.5 rounded text-left hover:opacity-70' + (isActive ? ' font-bold' : '');
+                btn.className = 'mac-menu-item flex-1';
+
+                const check = document.createElement('span');
+                check.className = 'check';
+                check.textContent = isActive ? '✓' : '';
+                btn.appendChild(check);
 
                 const dot = document.createElement('span');
                 if (tag) {
@@ -1087,8 +1314,10 @@
 
                 if (tag) {
                     const del = document.createElement('button');
-                    del.className = 'px-2 py-1 opacity-30 hover:opacity-100 shrink-0';
-                    del.textContent = '×';
+                    del.className = 'mac-icon-btn';
+                    del.style.margin = '0';
+                    del.style.opacity = '0.35';
+                    del.innerHTML = '<svg width="8" height="8" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="1.5" y1="1.5" x2="8.5" y2="8.5"/><line x1="8.5" y1="1.5" x2="1.5" y2="8.5"/></svg>';
                     del.title = '태그 삭제';
                     del.onclick = () => deleteTag(tag.id);
                     row.appendChild(del);
@@ -1106,7 +1335,7 @@
             TAG_COLORS.forEach(color => {
                 const b = document.createElement('button');
                 b.type = 'button';
-                b.className = 'swatch w-6 h-6 rounded-full' + (color === selectedTagColor ? ' selected' : '');
+                b.className = 'swatch' + (color === selectedTagColor ? ' selected' : '');
                 b.style.backgroundColor = color;
                 b.onclick = () => {
                     selectedTagColor = color;
@@ -1175,7 +1404,11 @@
             const makeOption = (tag) => {
                 const btn = document.createElement('button');
                 const isCurrent = tag ? node.tagId === tag.id : !node.tagId;
-                btn.className = 'w-full flex items-center gap-2 px-2 py-1.5 rounded text-left hover:opacity-70' + (isCurrent ? ' font-bold' : '');
+                btn.className = 'mac-menu-item';
+                const check = document.createElement('span');
+                check.className = 'check';
+                check.textContent = isCurrent ? '✓' : '';
+                btn.appendChild(check);
                 const dot = document.createElement('span');
                 applyDotStyle(dot, tag ? tag.id : null);
                 const name = document.createElement('span');
@@ -1196,8 +1429,11 @@
             appData.tags.forEach(t => makeOption(t));
 
             const addBtn = document.createElement('button');
-            addBtn.className = 'w-full text-left px-2 py-1 mt-0.5 border-t border-current/10 opacity-50 hover:opacity-100';
-            addBtn.textContent = '+';
+            const sep = document.createElement('div');
+            sep.className = 'mac-sep';
+            picker.appendChild(sep);
+            addBtn.className = 'mac-menu-item';
+            addBtn.innerHTML = '<span class="check"></span><span class="opacity-80">+</span>';
             addBtn.onclick = () => {
                 hideTagPicker();
                 window.scrollTo(0, 0);
@@ -1268,11 +1504,9 @@
             const reBtn = document.getElementById('memore-re-btn');
             if (!reBtn) return;
             if (isReMode) {
-                reBtn.classList.remove('opacity-40');
-                reBtn.classList.add('opacity-100', 'bg-neutral-900', 'text-white', 'dark:bg-neutral-100', 'dark:text-neutral-900');
+                reBtn.classList.add('is-on');
             } else {
-                reBtn.classList.remove('opacity-100', 'bg-neutral-900', 'text-white', 'dark:bg-neutral-100', 'dark:text-neutral-900');
-                reBtn.classList.add('opacity-40');
+                reBtn.classList.remove('is-on');
             }
         }
 
@@ -1515,13 +1749,14 @@
 
             found.node.cards.forEach((c, idx) => {
                 const row = document.createElement('div');
-                row.className = 'flex justify-between items-center text-xs p-1.5 border border-current/10 rounded';
+                row.className = 'flex justify-between items-center text-xs px-2.5 py-1.5 rounded-md';
+                row.style.backgroundColor = 'var(--fill)';
                 row.innerHTML = `
                     <div class="truncate mr-2 flex-grow">
-                        <span class="font-bold">${escapeHtml(c.front)}</span>
-                        <span class="opacity-40 ml-1">/ ${escapeHtml(c.back)}</span>
+                        <span class="font-medium">${escapeHtml(c.front)}</span>
+                        <span class="opacity-50 ml-1">/ ${escapeHtml(c.back)}</span>
                     </div>
-                    <button onclick="deleteMemoreCard(${idx})" class="text-red-500 text-[10px] shrink-0">삭제</button>
+                    <button onclick="deleteMemoreCard(${idx})" class="text-[11px] font-medium shrink-0" style="color: var(--danger);">삭제</button>
                 `;
                 container.appendChild(row);
             });
