@@ -62,19 +62,24 @@
         /* 태그 원 */
         .tag-dot {
             display: inline-block;
-            width: 10px;
-            height: 10px;
+            width: 14px;
+            height: 14px;
             border-radius: 9999px;
             box-sizing: border-box;
             flex-shrink: 0;
         }
         .tag-dot.is-empty {
-            border: 1px dashed currentColor;
+            border: 1.5px dashed currentColor;
             opacity: 0.4;
         }
         .tag-dot.is-all {
             background-color: #ffffff;
             border: 1px solid rgba(128, 128, 128, 0.6);
+        }
+        /* 상단 태그 버튼 안의 원은 버튼 높이에 맞춰 약간 작게 */
+        #tag-btn .tag-dot {
+            width: 12px;
+            height: 12px;
         }
         .swatch.selected {
             outline: 2px solid currentColor;
@@ -622,7 +627,8 @@
             const isGroupItem = !!group;
 
             const wrapper = document.createElement('div');
-            wrapper.className = 'todo-row group relative py-1.5 border-b border-current/10 flex items-center justify-between text-base transition-all' + (isGroupItem ? ' pl-6' : '');
+            wrapper.className = 'todo-row group relative py-1.5 border-b border-current/10 flex items-center justify-between text-base transition-all';
+
             wrapper.dataset.id = node.id;
 
             const left = document.createElement('div');
@@ -642,11 +648,23 @@
                 left.appendChild(dotBtn);
             }
 
+            // 그룹 하위 줄: 상위 줄의 태그 원 + 화살표와 같은 크기의 빈 공간을 넣어 글자 시작 위치를 맞춤
+            if (isGroupItem) {
+                const dotSpacer = document.createElement('span');
+                dotSpacer.className = 'shrink-0 p-1 -ml-1 mr-1.5 flex items-center invisible';
+                dotSpacer.innerHTML = '<span class="tag-dot"></span>';
+                const chevSpacer = document.createElement('span');
+                chevSpacer.className = 'shrink-0 mr-1.5 p-0.5 flex items-center invisible';
+                chevSpacer.innerHTML = '<svg class="block" width="10" height="10"></svg>';
+                left.appendChild(dotSpacer);
+                left.appendChild(chevSpacer);
+            }
+
             // 그룹 접기/펼치기
             if (node.group) {
                 const chevBtn = document.createElement('button');
-                chevBtn.className = 'shrink-0 mr-1.5 p-0.5 opacity-60 hover:opacity-100';
-                chevBtn.innerHTML = `<svg class="chev ${node.collapsed ? 'collapsed' : ''}" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,3.5 5,6.5 8,3.5"/></svg>`;
+                chevBtn.className = 'shrink-0 mr-1.5 p-0.5 opacity-60 hover:opacity-100 flex items-center';
+                chevBtn.innerHTML = `<svg class="chev block ${node.collapsed ? 'collapsed' : ''}" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,3.5 5,6.5 8,3.5"/></svg>`;
                 chevBtn.onclick = (e) => {
                     e.stopPropagation();
                     closeFloating();
@@ -1088,7 +1106,7 @@
             TAG_COLORS.forEach(color => {
                 const b = document.createElement('button');
                 b.type = 'button';
-                b.className = 'swatch w-5 h-5 rounded-full' + (color === selectedTagColor ? ' selected' : '');
+                b.className = 'swatch w-6 h-6 rounded-full' + (color === selectedTagColor ? ' selected' : '');
                 b.style.backgroundColor = color;
                 b.onclick = () => {
                     selectedTagColor = color;
