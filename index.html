@@ -105,14 +105,14 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 4px;
-            height: 22px;
-            min-width: 28px;
-            padding: 0 8px;
-            font-size: 11px;
+            gap: 6px;
+            height: 28px;
+            min-width: 34px;
+            padding: 0 10px;
+            font-size: 12px;
             font-weight: 500;
             line-height: 1;
-            border-radius: 6px;
+            border-radius: 7px;
             background-color: var(--fill);
             color: inherit;
             opacity: 0.7;
@@ -267,28 +267,31 @@
             box-sizing: border-box;
             flex-shrink: 0;
         }
+        /* 점선 원: 둘레를 18조각으로 나눠 촘촘한 점선 */
         .tag-dot.is-empty {
-            border: 1.5px dashed currentColor;
-            opacity: 0.35;
+            background: repeating-conic-gradient(currentColor 0deg 11deg, transparent 11deg 20deg);
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.4px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.4px));
+            opacity: 0.45;
         }
         .tag-dot.is-all {
             background-color: #ffffff;
             border: 1px solid rgba(128, 128, 128, 0.55);
         }
         /* 상단 태그 버튼 안의 원은 버튼 높이에 맞춰 약간 작게 */
-        #tag-btn .tag-dot {
-            width: 12px;
-            height: 12px;
-        }
         .swatch {
-            width: 22px;
-            height: 22px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
             border-radius: 9999px;
-            box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.15);
+        }
+        .swatch .tag-dot {
             transition: transform 0.12s ease;
         }
-        .swatch:active { transform: scale(0.92); }
-        .swatch.selected {
+        .swatch:active .tag-dot { transform: scale(0.85); }
+        .swatch.selected .tag-dot {
             box-shadow: 0 0 0 2px var(--sheet), 0 0 0 3.5px var(--accent);
         }
 
@@ -347,7 +350,7 @@
 <body class="min-h-screen theme-white flex flex-col justify-between" onclick="handleOutsideClick(event)">
 
     <!-- 상단 헤더: 태그 / 완료 항목 일괄 삭제(X) / 테마 전환 -->
-    <header class="p-4 flex justify-end items-center gap-1.5 max-w-md mx-auto w-full shrink-0">
+    <header class="py-4 px-5 sm:px-8 lg:px-12 flex justify-end items-center gap-2 w-full shrink-0">
         <div class="relative">
             <button id="tag-btn" onclick="toggleTagPanel(); event.stopPropagation();" class="mac-btn" title="태그">
                 <span id="tag-btn-dot" class="tag-dot is-all"></span><span id="tag-btn-label" class="hidden max-w-[80px] truncate"></span>
@@ -359,7 +362,7 @@
                 <div class="mac-sep"></div>
                 <button id="tag-add-toggle" onclick="toggleTagForm()" class="mac-menu-item"><span class="check"></span><span class="opacity-80">+</span></button>
                 <div id="tag-form" class="hidden space-y-2.5 px-2 pt-1.5 pb-1.5">
-                    <div id="tag-swatches" class="flex flex-wrap gap-2.5 px-0.5 py-1"></div>
+                    <div id="tag-swatches" class="flex justify-between -mx-1 py-0.5"></div>
                     <input type="text" id="tag-name-input" placeholder="이름" class="mac-field">
                     <button onclick="addTag()" class="mac-primary">추가</button>
                 </div>
@@ -372,7 +375,7 @@
     </header>
 
     <!-- 메인 컨테이너 -->
-    <main class="flex-grow max-w-md mx-auto w-full px-5 pb-10 flex flex-col">
+    <main class="flex-grow w-full px-5 sm:px-8 lg:px-12 pb-10 flex flex-col">
 
         <!-- [메모 뷰] 메인 목록과 모든 내부 메모가 같은 화면을 사용 -->
         <div id="view-todo-list" class="flex-grow flex flex-col cursor-text">
@@ -412,15 +415,15 @@
 
             <!-- 메모RE 플립 카드 -->
             <div id="memore-card-area" class="flex-grow flex flex-col justify-center items-center my-auto min-h-[260px] relative">
-                <div id="memorize-card-wrapper" class="relative h-60 w-full flex items-center justify-center overflow-visible select-none" style="touch-action: none;">
+                <div id="memorize-card-wrapper" class="relative w-full flex items-center justify-center overflow-visible select-none" style="touch-action: none; height: clamp(240px, 42vh, 460px);">
                     <div id="memorize-drag-container" class="w-full h-full absolute" style="will-change: transform, opacity; transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;">
                         <div class="card-perspective">
                             <div id="memore-flip-inner" class="flip-card-inner">
                                 <div class="flip-card-front flex flex-col justify-center p-6 items-center pointer-events-none">
-                                    <div id="memore-card-front" class="text-center text-lg font-semibold px-2"></div>
+                                    <div id="memore-card-front" class="text-center text-lg sm:text-xl lg:text-2xl font-semibold px-2"></div>
                                 </div>
                                 <div class="flip-card-back flex flex-col justify-center p-6 items-center pointer-events-none">
-                                    <div id="memore-card-back" class="text-center text-lg font-semibold px-2"></div>
+                                    <div id="memore-card-back" class="text-center text-lg sm:text-xl lg:text-2xl font-semibold px-2"></div>
                                 </div>
                             </div>
                         </div>
@@ -562,14 +565,14 @@
                 id: n.id ? String(n.id) : uid('n_'),
                 text: typeof n.text === 'string' ? n.text : '',
                 done: !!n.done,
-                tagId: inGroup ? null : (n.tagId || null),
+                tagId: inGroup ? null : (n.tagId || null),   // 그룹 내부 줄은 개별 태그 없음
                 cards: cards
                     .filter(c => c && c.front != null && c.back != null)
                     .map(c => ({ front: String(c.front), back: String(c.back) })),
                 children: Array.isArray(n.children) ? n.children.map(c => normalizeNode(c)) : [],
-                group: inGroup ? false : !!n.group,
-                collapsed: inGroup ? false : !!n.collapsed,
-                items: (!inGroup && Array.isArray(n.items)) ? n.items.map(c => normalizeNode(c, true)) : []
+                group: !!n.group,
+                collapsed: !!n.collapsed,
+                items: Array.isArray(n.items) ? n.items.map(c => normalizeNode(c, true)) : []
             };
         }
 
@@ -735,9 +738,12 @@
             const list = currentList();
             const filter = currentFilter();
             const kept = list.filter(n => !n.done || (filter && n.tagId !== filter));
+            const pruneDone = (items) => items
+                .filter(it => !it.done)
+                .map(it => { it.items = pruneDone(it.items); return it; });
             kept.forEach(n => {
                 if (n.group && (!filter || n.tagId === filter)) {
-                    n.items = n.items.filter(it => !it.done);
+                    n.items = pruneDone(n.items);
                 }
             });
             list.length = 0;
@@ -813,16 +819,19 @@
             const filter = currentFilter();
             list.forEach(node => {
                 if (filter && node.tagId !== filter) return;
-                container.appendChild(createRowDOM(node, list, null));
-                if (node.group && !node.collapsed) {
-                    node.items.forEach(item => {
-                        container.appendChild(createRowDOM(item, node.items, node));
-                    });
-                }
+                appendRows(container, node, list, null, 0);
             });
 
             updateNavBar();
             updateTagButton();
+        }
+
+        // 줄과 (펼쳐진 그룹이면) 그 안의 줄들을 깊이만큼 들여써서 재귀적으로 추가
+        function appendRows(container, node, list, group, depth) {
+            container.appendChild(createRowDOM(node, list, group, depth));
+            if (node.group && !node.collapsed) {
+                node.items.forEach(item => appendRows(container, item, node.items, node, depth + 1));
+            }
         }
 
         function updateNavBar() {
@@ -847,8 +856,8 @@
             }
         }
 
-        // 단일 줄 DOM 생성 (group 인자가 있으면 그룹 내부 항목)
-        function createRowDOM(node, list, group) {
+        // 단일 줄 DOM 생성 (group 인자가 있으면 그룹 내부 항목, depth = 그룹 중첩 깊이)
+        function createRowDOM(node, list, group, depth = 0) {
             const isGroupItem = !!group;
 
             const wrapper = document.createElement('div');
@@ -873,16 +882,19 @@
                 left.appendChild(dotBtn);
             }
 
-            // 그룹 하위 줄: 상위 줄의 태그 원 + 화살표와 같은 크기의 빈 공간을 넣어 글자 시작 위치를 맞춤
+            // 그룹 하위 줄: 태그 원 자리 + 깊이만큼 화살표 자리를 비워
+            // 바로 위 그룹 제목의 글자 시작 위치에 맞춤 (그룹 안의 그룹도 같은 규칙)
             if (isGroupItem) {
                 const dotSpacer = document.createElement('span');
                 dotSpacer.className = 'shrink-0 p-1 -ml-1 mr-1.5 flex items-center invisible';
                 dotSpacer.innerHTML = '<span class="tag-dot"></span>';
-                const chevSpacer = document.createElement('span');
-                chevSpacer.className = 'shrink-0 mr-1.5 p-0.5 flex items-center invisible';
-                chevSpacer.innerHTML = '<svg class="block" width="10" height="10"></svg>';
                 left.appendChild(dotSpacer);
-                left.appendChild(chevSpacer);
+                for (let i = 0; i < depth; i++) {
+                    const chevSpacer = document.createElement('span');
+                    chevSpacer.className = 'shrink-0 mr-1.5 p-0.5 flex items-center invisible';
+                    chevSpacer.innerHTML = '<svg class="block" width="10" height="10"></svg>';
+                    left.appendChild(chevSpacer);
+                }
             }
 
             // 그룹 접기/펼치기
@@ -1061,22 +1073,23 @@
             const filter = currentFilter();
             let created;
 
-            if (group) {
+            if (node.group && !node.collapsed) {
+                // 펼쳐진 그룹 제목에서 Enter → 그룹 첫 줄 추가
+                created = newNode();
+                node.items.unshift(created);
+            } else if (group) {
                 const idx = list.indexOf(node);
                 // 그룹의 마지막 빈 줄에서 Enter → 그룹 밖으로 나가기
                 if (node.text === '' && idx === list.length - 1 && !hasInnerContent(node)) {
                     list.splice(idx, 1);
                     const outer = findNode(group.id);
-                    created = newNode('', filter);
+                    // 밖으로 나간 곳이 또 다른 그룹 안이면 태그 없이
+                    created = newNode('', outer.group ? null : filter);
                     outer.list.splice(outer.list.indexOf(group) + 1, 0, created);
                 } else {
                     created = newNode();
                     list.splice(idx + 1, 0, created);
                 }
-            } else if (node.group && !node.collapsed) {
-                // 펼쳐진 그룹 제목에서 Enter → 그룹 첫 줄 추가
-                created = newNode();
-                node.items.unshift(created);
             } else {
                 // 필터 중에는 새 줄에 같은 태그를 붙여 사라지지 않게
                 created = newNode('', filter);
@@ -1120,13 +1133,14 @@
         // ==================== 그룹 ====================
         function toggleGroup(id) {
             const found = findNode(id);
-            if (!found || found.group) return;
+            if (!found) return;
             const node = found.node;
 
             if (node.group) {
                 // 그룹 해제: 묶여 있던 줄들을 바로 아래로 풀어놓음 (그룹 태그 유지)
                 const released = node.items;
-                released.forEach(it => { it.tagId = node.tagId; });
+                // 그룹 안에서 풀린 줄은 태그 없음, 최상위에서 풀리면 그룹 태그를 이어받음
+                released.forEach(it => { it.tagId = found.group ? null : node.tagId; });
                 node.items = [];
                 node.group = false;
                 node.collapsed = false;
@@ -1177,9 +1191,7 @@
                 { label: '메모', fn: () => openInner(node.id) },
                 { label: '카드', fn: () => openMemoreView(node.id) }
             ];
-            if (!group) {
-                actions.push({ label: node.group ? '해제' : '그룹', fn: () => toggleGroup(node.id) });
-            }
+            actions.push({ label: node.group ? '해제' : '그룹', fn: () => toggleGroup(node.id) });
             actions.push({ label: '삭제', danger: true, fn: () => deleteNode(node.id) });
 
             actions.forEach((a, i) => {
@@ -1336,7 +1348,10 @@
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'swatch' + (color === selectedTagColor ? ' selected' : '');
-                b.style.backgroundColor = color;
+                const dot = document.createElement('span');
+                dot.className = 'tag-dot';
+                dot.style.backgroundColor = color;
+                b.appendChild(dot);
                 b.onclick = () => {
                     selectedTagColor = color;
                     renderSwatches();
