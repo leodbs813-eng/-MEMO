@@ -711,26 +711,94 @@
             }
         }
 
-        // ==================== 날짜 파싱/정렬 ====================
-        // 날짜 양식 파싱 (MM.DD)
-        function parseTodoDate(text) {
-            const match = (text || '').match(/^(\d{2}\.\d{2})\s+(.+)/);
-            if (match) return { dateStr: match[1], content: match[2] };
-            return { dateStr: null, content: text };
+
+// ==================== 날짜 파싱/정렬 ====================
+
+// 날짜 양식 파싱
+// 지원 형식: MM.DD / YYYY.MM / YYYY.MM.DD
+function parseTodoDate(text) {
+    const original = String(text || '');
+    const match = original.match(
+        /^(\d{4}\.\d{2}(?:\.\d{2})?|\d{2}\.\d{2})\s+(.+)$/
+    );
+
+    if (!match) {
+        return {
+            dateStr: null,
+            content: original,
+            sortGroup: 0,
+            sortKey: 0
+        };
+    }
+
+    const dateStr = match[1];
+    const content = match[2];
+    const parts = dateStr.split('.').map(Number);
+
+    let sortGroup;
+    let sortKey;
+
+    if (parts[0] < 100) {
+        // MM.DD 형식
+        const [month, day] = parts;
+
+        if (month < 1 || month > 12 || day < 1 || day > 31) {
+            return {
+                dateStr: null,
+                content: original,
+                sortGroup: 0,
+                sortKey: 0
+            };
         }
 
-        // 정렬 순서: 날짜 없는 항목(입력 순서 유지) → 날짜 있는 항목(날짜순)
-        function sortList(list) {
-            if (!Array.isArray(list)) return;
-            list.sort((a, b) => {
-                const da = parseTodoDate(a.text).dateStr;
-                const db = parseTodoDate(b.text).dateStr;
-                if (!da && !db) return 0;
-                if (!da) return -1;
-                if (!db) return 1;
-                return da.localeCompare(db);
-            });
+        sortGroup = 1;
+        sortKey = month * 100 + day;
+
+    } else {
+        // YYYY.MM 또는 YYYY.MM.DD 형식
+        const [year, month, day = 0] = parts;
+
+        if (
+            year < 1 ||
+            month < 1 || month > 12 ||
+            day < 0 || day > 31
+        ) {
+            return {
+                dateStr: null,
+                content: original,
+                sortGroup: 0,
+                sortKey: 0
+            };
         }
+
+        sortGroup = 2;
+        sortKey = year * 10000 + month * 100 + day;
+    }
+
+    return {
+        dateStr,
+        content,
+        sortGroup,
+        sortKey
+    };
+}
+
+// 정렬 순서:
+// 날짜 없는 항목 → MM.DD → YYYY.MM / YYYY.MM.DD
+function sortList(list) {
+    if (!Array.isArray(list)) return;
+
+    list.sort((a, b) => {
+        const da = parseTodoDate(a.text);
+        const db = parseTodoDate(b.text);
+
+        if (da.sortGroup !== db.sortGroup) {
+            return da.sortGroup - db.sortGroup;
+        }
+
+        return da.sortKey - db.sortKey;
+    });
+}
 
         // 완료 항목 일괄 삭제 (현재 보고 있는 목록 기준, 필터 중이면 보이는 항목만)
         function clearCompletedTodos() {
